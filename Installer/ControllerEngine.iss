@@ -1,0 +1,106 @@
+﻿#define MyAppName "ControllerEngine"
+#define MyAppVersion "0.1.0"
+#define MyAppExe "ControllerEngine.exe"
+
+[Setup]
+; AppId identifica a esta aplicación en Windows. No lo cambies una vez publicado.
+AppId={{8F3B6A52-4C1E-4D7A-9B0A-5E2C7D91A3F4}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+; Lo que aparece como "Editor" en Programas y características. Cámbialo si quieres.
+AppPublisher=Junior Ramos
+DefaultDirName={autopf}\{#MyAppName}
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+; Instalación por usuario: no pide administrador.
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=Output
+OutputBaseFilename=ControllerEngine-Setup-{#MyAppVersion}
+SetupIconFile=..\src\Engine.UI\Assets\icon.ico
+UninstallDisplayIcon={app}\{#MyAppExe}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Languages]
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Crear un acceso directo en el escritorio"; Flags: unchecked
+Name: "autostart"; Description: "Iniciar ControllerEngine con Windows (en la bandeja del sistema)"
+
+[Files]
+Source: "..\publish\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
+
+[Registry]
+; Es la misma entrada que usa la opción "Iniciar con Windows" del menú de la bandeja.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ControllerEngine"; ValueData: """{app}\{#MyAppExe}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart
+
+[Run]
+Filename: "{app}\{#MyAppExe}"; Description: "Abrir ControllerEngine"; Flags: nowait postinstall skipifsilent
+
+[Code]
+const
+  NL = #13#10;
+
+procedure StopRunningApp();
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#MyAppExe}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Missing: String;
+begin
+  Result := True;
+  Missing := '';
+
+  if not RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\ViGEmBus') then
+    Missing := Missing + NL + ' - ViGEmBus (crea el mando virtual Xbox 360)';
+  if not RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\HidHide') then
+    Missing := Missing + NL + ' - HidHide (oculta el mando físico para evitar la doble entrada)';
+
+  if (Missing <> '') and (not WizardSilent) then
+    MsgBox('ControllerEngine necesita estos controladores, que no se encontraron en este equipo:' + Missing +
+           NL + NL + 'Puedes instalar ControllerEngine ahora e instalarlos después.', mbInformation, MB_OK);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopRunningApp();  // cierra la copia que esté en la bandeja, si la hay
+  Result := '';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and (not WizardSilent) and
+     RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\HidHide') then
+    MsgBox('Último paso para evitar la doble entrada:' + NL + NL +
+           'abre HidHide Configuration Client, ve a la pestaña "Applications" y agrega esta ruta:' +
+           NL + NL + ExpandConstant('{app}\{#MyAppExe}'), mbInformation, MB_OK);
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopRunningApp();
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    if (not UninstallSilent) and
+       (MsgBox('¿Quieres borrar también tu configuración (zonas muertas, curvas y remapeos)?',
+               mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+      DelTree(ExpandConstant('{userappdata}\ControllerEngine'), True, True, True);
+  end;
+end;

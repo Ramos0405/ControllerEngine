@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Engine.Contracts/Engine.Contracts.csproj" />
+    <Project Path="src/Engine.Host.Console/Engine.Host.Console.csproj" />
+    <Project Path="src/Engine.IPC/Engine.IPC.csproj" />
+    <Project Path="src/Engine.UI/Engine.UI.csproj" />
+  </Folder>
+  <Project Path="Engine.Core/Engine.Core.csproj" />
+</Solution>

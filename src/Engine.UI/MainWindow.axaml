@@ -1,0 +1,200 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Engine.UI"
+        x:Class="Engine.UI.MainWindow"
+        Title="ControllerEngine · Panel"
+        Width="1100" Height="780" MinWidth="900" MinHeight="620"
+        Background="#17181A">
+
+  <Grid ColumnDefinitions="230,*">
+
+    <!-- Barra lateral -->
+    <Border Grid.Column="0" Background="#1E1F22" Padding="14">
+      <DockPanel>
+      <Button x:Name="ExitButton" DockPanel.Dock="Bottom" Content="Salir del programa"
+        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,10,0,0" />
+        <Border DockPanel.Dock="Bottom" Classes="card" Padding="12">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Center" />
+              <TextBlock x:Name="StatusTitle" Classes="h2" Text="Sin conexión" />
+            </StackPanel>
+            <TextBlock x:Name="StatusDetail" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                       Text="Buscando el motor..." />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="18">
+          <StackPanel Spacing="2" Margin="6,4,0,0">
+            <TextBlock Text="ControllerEngine" FontSize="18" FontWeight="Bold" />
+            <TextBlock Text="Panel de control" Classes="muted" FontSize="12" />
+          </StackPanel>
+
+          <ListBox x:Name="Nav" SelectedIndex="0" Background="Transparent">
+            <ListBoxItem>En vivo</ListBoxItem>
+            <ListBoxItem>Respuesta</ListBoxItem>
+            <ListBoxItem>Botones</ListBoxItem>
+            <ListBoxItem>Telemetría</ListBoxItem>
+          </ListBox>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="6,0,0,0"
+           Text="Al cerrar esta ventana, ControllerEngine sigue funcionando en la bandeja del sistema (junto al reloj)." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Contenido -->
+    <Grid Grid.Column="1" Margin="28,24,28,16" RowDefinitions="Auto,*">
+
+      <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,16">
+        <TextBlock x:Name="PageTitle" Classes="title" Text="En vivo" />
+        <TextBlock x:Name="MessageText" Foreground="#FBBF24" TextWrapping="Wrap" MinHeight="18" />
+      </StackPanel>
+
+      <Grid Grid.Row="1">
+
+        <!-- ===== EN VIVO ===== -->
+        <ScrollViewer x:Name="PageLive">
+          <StackPanel Spacing="4">
+            <WrapPanel>
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Stick izquierdo" Classes="h2" />
+                  <local:StickPad x:Name="LeftPad" Width="256" Height="256" />
+                  <TextBlock x:Name="LeftReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="12" Text="Gris: lo que entra · Azul: lo que recibe el juego" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Stick derecho" Classes="h2" />
+                  <local:StickPad x:Name="RightPad" Width="256" Height="256" />
+                  <TextBlock x:Name="RightReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="12" Text="El círculo claro del centro es la zona muerta." />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Gatillos" Classes="h2" />
+                  <TextBlock Text="L2" Classes="muted" />
+                  <ProgressBar x:Name="L2Bar" Minimum="0" Maximum="1" Height="14" />
+                  <TextBlock x:Name="L2Text" Classes="muted" FontSize="12" />
+                  <TextBlock Text="R2" Classes="muted" Margin="0,8,0,0" />
+                  <ProgressBar x:Name="R2Bar" Minimum="0" Maximum="1" Height="14" />
+                  <TextBlock x:Name="R2Text" Classes="muted" FontSize="12" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Botones (lo que recibe el juego)" Classes="h2" />
+                <WrapPanel x:Name="ChipsPanel" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== RESPUESTA ===== -->
+        <ScrollViewer x:Name="PageResponse" IsVisible="False">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Sticks" Classes="h2" />
+            <WrapPanel>
+              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="LeftEditor" /></Border>
+              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="RightEditor" /></Border>
+            </WrapPanel>
+
+            <TextBlock Text="Gatillos" Classes="h2" />
+            <WrapPanel>
+              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="L2Editor" /></Border>
+              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="R2Editor" /></Border>
+            </WrapPanel>
+
+            <TextBlock Text="Suavizado" Classes="h2" />
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <CheckBox x:Name="SmoothingCheck" Content="Suavizado anti-jitter (filtro One Euro)" IsChecked="True" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Suavizado en reposo" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="MinCutoffSlider" Minimum="0.2" Maximum="5" Value="1" Width="220" />
+                  <TextBlock x:Name="MinCutoffText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Reacción al mover rápido" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="BetaSlider" Minimum="0" Maximum="30" Value="10" Width="220" />
+                  <TextBlock x:Name="BetaText" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Un valor más bajo en «Suavizado en reposo» filtra más el temblor. Subir «Reacción al mover rápido» reduce el retraso en movimientos rápidos." />
+              </StackPanel>
+            </Border>
+
+            <Button x:Name="ResetButton" Content="Restablecer valores de fábrica" Margin="0,4,0,16" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== BOTONES ===== -->
+        <ScrollViewer x:Name="PageButtons" IsVisible="False">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Elige qué botón recibe el juego cuando aprietas cada botón de tu mando. Los botones cambiados se marcan con borde azul." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="SwapButton" Content="Intercambiar ✕ y ○" />
+              <Button x:Name="ClearRemapButton" Content="Quitar todos los cambios" />
+            </StackPanel>
+            <WrapPanel x:Name="ButtonsPanel" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== TELEMETRÍA ===== -->
+        <ScrollViewer x:Name="PageTelemetry" IsVisible="False">
+          <StackPanel Spacing="4">
+            <WrapPanel>
+              <Border Classes="card" Width="250" Margin="0,0,16,16">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Frecuencia de lectura" Classes="muted" />
+                  <TextBlock x:Name="HzText" Classes="value" Text="—" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Width="250" Margin="0,0,16,16">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Intervalo entre lecturas" Classes="muted" />
+                  <TextBlock x:Name="IntervalText" FontSize="20" FontWeight="SemiBold" Text="—" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Width="250" Margin="0,0,16,16">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Tiempo de proceso" Classes="muted" />
+                  <TextBlock x:Name="ProcessText" FontSize="20" FontWeight="SemiBold" Text="—" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Width="250" Margin="0,0,16,16">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Cuadros procesados" Classes="muted" />
+                  <TextBlock x:Name="CountText" FontSize="16" FontWeight="SemiBold" Text="—" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+
+            <Border Classes="card" Margin="0,0,0,16">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Intervalo entre lecturas (últimos ~12 s)" Classes="h2" />
+                <local:Sparkline x:Name="IntervalSpark" Height="90" />
+                <TextBlock x:Name="QualityText" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Tiempo de proceso: pipeline + mando virtual (µs)" Classes="h2" />
+                <local:Sparkline x:Name="ProcessSpark" Height="90" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

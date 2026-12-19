@@ -1,0 +1,17 @@
+# Compilación
+bin/
+obj/
+publish/
+installer/Output/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+Installer/Output/
