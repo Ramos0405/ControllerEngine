@@ -34,6 +34,7 @@
             <ListBoxItem>En vivo</ListBoxItem>
             <ListBoxItem>Respuesta</ListBoxItem>
             <ListBoxItem>Botones</ListBoxItem>
+            <ListBoxItem>Macros y turbo</ListBoxItem>
             <ListBoxItem>Telemetría</ListBoxItem>
           </ListBox>
           <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="6,0,0,0"
@@ -144,6 +145,33 @@
               <Button x:Name="ClearRemapButton" Content="Quitar todos los cambios" />
             </StackPanel>
             <WrapPanel x:Name="ButtonsPanel" />
+          </StackPanel>
+        </ScrollViewer>
+
+                <!-- ===== MACROS Y TURBO ===== -->
+        <ScrollViewer x:Name="PageMacros" IsVisible="False">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Los nombres de los botones son los que recibe el juego (después del remapeo). L2 y R2 no se pueden usar en turbo ni como pasos de una macro, porque en el Xbox virtual son analógicos." />
+
+            <TextBlock Text="Turbo" Classes="h2" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Mientras mantienes el botón apretado, se aprieta y suelta solo a la velocidad elegida." />
+            <StackPanel x:Name="TurboPanel" Spacing="8" />
+            <Button x:Name="AddTurboButton" Content="+ Agregar turbo" HorizontalAlignment="Left" />
+
+            <TextBlock Text="Macros" Classes="h2" Margin="0,12,0,0" />
+            <Border Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Cómo se escriben los pasos" FontWeight="SemiBold" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Cada paso es: botón(es) y milisegundos, separados por «;». Ejemplo: Cross 50; - 100; Cross+Circle 80. El «-» es una pausa y el «+» junta varios botones. Botones: Cross, Circle, Square, Triangle, L1, R1, Share, Options, L3, R3, PS, DPadUp, DPadDown, DPadLeft, DPadRight." />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Conviene que los apretones duren 30 ms o más: muchos juegos leen el mando unas 60 veces por segundo y pueden perderse pulsos más cortos." />
+              </StackPanel>
+            </Border>
+            <StackPanel x:Name="MacroPanel" Spacing="12" />
+            <Button x:Name="AddMacroButton" Content="+ Agregar macro" HorizontalAlignment="Left" Margin="0,0,0,16" />
           </StackPanel>
         </ScrollViewer>
 

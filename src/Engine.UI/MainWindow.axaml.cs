@@ -39,6 +39,7 @@ public partial class MainWindow : Window
 
         BuildChips();
         BuildButtonCards();
+        InitMacroPage();
         UpdateSmoothingTexts();
         RefreshPadRings();
         ShowPage(0);
@@ -101,12 +102,14 @@ public partial class MainWindow : Window
         PageLive.IsVisible = index == 0;
         PageResponse.IsVisible = index == 1;
         PageButtons.IsVisible = index == 2;
-        PageTelemetry.IsVisible = index == 3;
+        PageMacros.IsVisible = index == 3;
+        PageTelemetry.IsVisible = index == 4;
         PageTitle.Text = index switch
         {
             0 => "En vivo",
             1 => "Respuesta de sticks y gatillos",
             2 => "Remapeo de botones",
+            3 => "Macros y turbo",
             _ => "Telemetría",
         };
     }
@@ -317,6 +320,7 @@ public partial class MainWindow : Window
         MinCutoffSlider.Value = c.Smoothing.MinCutoff;
         BetaSlider.Value = c.Smoothing.Beta;
         LoadButtonMap(c.ButtonMap);
+        LoadMacroRows(c);
         _loading = false;
 
         UpdateSmoothingTexts();
@@ -356,8 +360,17 @@ public partial class MainWindow : Window
         _sendTimer.Start();
     }
 
-    private void SendConfig() => _ = _client.SendAsync(new SetConfigMessage(BuildConfig()));
+        private void SendConfig()
+    {
+        if (!TryReadMacros(out List<MacroConfig> macros))
+        {
+            MessageText.Text = "Revisa las macros con un error en rojo: no se aplicarán hasta corregirlas.";
+            return;
+        }
 
+        EngineConfig config = BuildConfig() with { Turbo = ReadTurbo(), Macros = macros };
+        _ = _client.SendAsync(new SetConfigMessage(config));
+    }
     private void UpdateSmoothingTexts()
     {
         MinCutoffText.Text = $"{MinCutoffSlider.Value:F1}";

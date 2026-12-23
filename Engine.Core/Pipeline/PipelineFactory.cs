@@ -29,6 +29,15 @@ public static class PipelineFactory
         var maps = BuildMaps(config.ButtonMap);
         if (maps.Length > 0) stages.Add(new ButtonRemapStage(maps));
 
+        if (config.Turbo.Count > 0)
+            {
+                stages.Add(new TurboStage(
+                config.Turbo.Select(t => (ButtonParsing.Single(t.Button, "el turbo"), t.RateHz)).ToArray()));
+            }
+
+        if (config.Macros.Count > 0)
+            stages.Add(new MacroStage(config.Macros));
+
         return new ProcessingPipeline(stages.ToArray());
     }
 

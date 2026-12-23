@@ -41,6 +41,29 @@ public sealed record ButtonMapConfig
     public string Target { get; init; } = "";
 }
 
+public sealed record TurboConfig
+{
+    public string Button { get; init; } = "";
+    public float RateHz { get; init; } = 10f;   // veces por segundo (1 a 30)
+}
+
+public enum MacroMode { Once, WhileHeld, Toggle }
+
+public sealed record MacroStepConfig
+{
+    public List<string> Buttons { get; init; } = [];   // vacío = pausa
+    public int DurationMs { get; init; } = 50;
+}
+
+public sealed record MacroConfig
+{
+    public string Name { get; init; } = "Macro";
+    public string Trigger { get; init; } = "";
+    public MacroMode Mode { get; init; } = MacroMode.Once;
+    public bool BlockTrigger { get; init; } = true;    // el juego no ve el botón disparador
+    public List<MacroStepConfig> Steps { get; init; } = [];
+}
+
 public sealed record EngineConfig
 {
     public StickConfig LeftStick { get; init; } = new();
@@ -49,6 +72,8 @@ public sealed record EngineConfig
     public TriggerConfig RightTrigger { get; init; } = new();
     public SmoothingConfig Smoothing { get; init; } = new();
     public List<ButtonMapConfig> ButtonMap { get; init; } = [];
+    public List<TurboConfig> Turbo { get; init; } = [];
+    public List<MacroConfig> Macros { get; init; } = [];
 }
 
 public static class ButtonNames
