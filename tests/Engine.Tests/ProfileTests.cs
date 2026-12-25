@@ -84,6 +84,11 @@ public sealed class ProfileTests : IDisposable
 
     [Theory]
     [InlineData("""{ "feedback": { "lightColor": "rojo" } }""")]
+    [InlineData("""{ "feedback": null }""")]
+    [InlineData("""{ "smoothing": null }""")]
+    [InlineData("""{ "leftStick": { "curve": null } }""")]
+    [InlineData("""{ "macros": [null] }""")]
+    [InlineData("""{ "buttonMap": [null] }""")]
     [InlineData("""{ "gyro": { "enabled": true, "sensitivity": 99 } }""")]
     [InlineData("""{ "leftTrigger": { "effect": { "strength": 3 } } }""")]
     public void Rechaza_valores_fuera_de_rango(string json)

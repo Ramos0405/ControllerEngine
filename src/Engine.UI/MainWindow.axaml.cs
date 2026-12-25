@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         BuildButtonCards();
         InitMacroPage();
         InitFeedbackPages();
+        InitShooterPages();
         InitProfilePage();
         InitUpdates();
         UpdateSmoothingTexts();
@@ -77,6 +78,17 @@ public partial class MainWindow : Window
             OnEdited();
         };
 
+        foreach (var (button, layout) in new[] { (TacticalButton, ShooterLayout.Tactical), (TacticalJumpButton, ShooterLayout.TacticalJump) })
+        {
+            button.Click += (_, _) =>
+            {
+                _loading = true;
+                LoadButtonMap(ShooterPreset.Layout(layout));
+                _loading = false;
+                OnEdited();
+            };
+        }
+
         ClearRemapButton.Click += (_, _) =>
         {
             _loading = true;
@@ -108,6 +120,8 @@ public partial class MainWindow : Window
             (PageLive, "En vivo"),
             (PageProfiles, "Perfiles y juegos"),
             (PageResponse, "Respuesta de sticks y gatillos"),
+            (PageShooter, "Shooter: apuntado (ADS)"),
+            (PageMeasure, "Calibrar y medir"),
             (PageGyro, "Giroscopio"),
             (PageFeedback, "Vibración, luz y gatillos"),
             (PageButtons, "Remapeo de botones"),
@@ -117,6 +131,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < pages.Length; i++) pages[i].Page.IsVisible = i == index;
         if (index >= 0 && index < pages.Length) PageTitle.Text = pages[index].Title;
         if (PageProfiles.IsVisible) RefreshOpenPrograms();
+        if (!PageMeasure.IsVisible) StopMeasuring();
     }
 
     // ---------- Mensajes del motor ----------
@@ -220,6 +235,8 @@ public partial class MainWindow : Window
                 SetChip(b, (o.Buttons & (1u << b)) != 0);
         }
 
+        if (PageMeasure.IsVisible) OnMeasureFrame(f);
+
         if (PageResponse.IsVisible)
         {
             LeftEditor.SetLiveInput(Magnitude(i.LeftX, i.LeftY));
@@ -231,6 +248,7 @@ public partial class MainWindow : Window
 
     private void ResetLive()
     {
+        StopMeasuring();
         LeftPad.SetState(0, 0, 0, 0);
         RightPad.SetState(0, 0, 0, 0);
         LeftReadout.Text = RightReadout.Text = "";
@@ -335,6 +353,7 @@ public partial class MainWindow : Window
         LoadButtonMap(c.ButtonMap);
         LoadMacroRows(c);
         LoadFeedback(c);
+        LoadAds(c);
         _loading = false;
 
         UpdateSmoothingTexts();
@@ -351,8 +370,8 @@ public partial class MainWindow : Window
 
         return _config with
         {
-            LeftStick = new StickConfig { Deadzone = left.Lower, OuterLimit = left.Upper, Curve = left.Curve, AntiDeadzone = LeftEditor.AntiDeadzone },
-            RightStick = new StickConfig { Deadzone = right.Lower, OuterLimit = right.Upper, Curve = right.Curve, AntiDeadzone = RightEditor.AntiDeadzone },
+            LeftStick = _config.LeftStick with { Deadzone = left.Lower, OuterLimit = left.Upper, Curve = left.Curve, AntiDeadzone = LeftEditor.AntiDeadzone },
+            RightStick = _config.RightStick with { Deadzone = right.Lower, OuterLimit = right.Upper, Curve = right.Curve, AntiDeadzone = RightEditor.AntiDeadzone },
             LeftTrigger = new TriggerConfig { Min = l2.Lower, Max = l2.Upper, Curve = l2.Curve, Effect = _leftEffect.Read() },
             RightTrigger = new TriggerConfig { Min = r2.Lower, Max = r2.Upper, Curve = r2.Curve, Effect = _rightEffect.Read() },
             Smoothing = new SmoothingConfig
@@ -363,6 +382,7 @@ public partial class MainWindow : Window
                 DCutoff = _config.Smoothing.DCutoff,
             },
             ButtonMap = ReadButtonMap(),
+            Ads = ReadAds(),
             Gyro = ReadGyro(),
             Feedback = ReadFeedback(),
         };

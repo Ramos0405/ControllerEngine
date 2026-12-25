@@ -78,7 +78,8 @@ public class PipelineTests
     {
         EngineConfig c = Plain with { RightStick = Raw with { AntiDeadzone = 0.2f } };
         Assert.Equal(0f, Run(c, State()).RightX);
-        Assert.Equal(0.2f, Run(c, State(rx: 0.001f)).RightX, 0.01f);
+        Assert.InRange(Run(c, State(rx: 0.01f)).RightX, 0.01f, 0.1f); // entra en rampa, sin salto
+        Assert.InRange(Run(c, State(rx: 0.05f)).RightX, 0.2f, 0.27f);
         Assert.Equal(1f, Run(c, State(rx: 1f)).RightX, 0.001f);
     }
 

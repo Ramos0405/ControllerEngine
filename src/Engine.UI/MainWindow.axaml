@@ -41,6 +41,8 @@
             <ListBoxItem>En vivo</ListBoxItem>
             <ListBoxItem>Perfiles y juegos</ListBoxItem>
             <ListBoxItem>Respuesta</ListBoxItem>
+            <ListBoxItem>Shooter (ADS)</ListBoxItem>
+            <ListBoxItem>Calibrar y medir</ListBoxItem>
             <ListBoxItem>Giroscopio</ListBoxItem>
             <ListBoxItem>Vibración, luz y gatillos</ListBoxItem>
             <ListBoxItem>Botones</ListBoxItem>
@@ -158,6 +160,97 @@
                   <ComboBox x:Name="GameCombo" Width="340" PlaceholderText="Elige un programa abierto" Margin="0,0,8,8" />
                   <Button x:Name="GameAddButton" Content="Agregar a este perfil" Margin="0,0,8,8" />
                 </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== SHOOTER ===== -->
+        <ScrollViewer x:Name="PageShooter" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Crear un perfil shooter" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Crea un perfil nuevo con curva escalonada, capa de apuntado, gatillos cortos y menos retraso. Tu perfil actual no cambia. Calibra antes los sticks para que el nuevo herede las medidas." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Botones" Width="210" VerticalAlignment="Center" />
+                  <ComboBox x:Name="PresetLayoutCombo" Width="330" SelectedIndex="1">
+                    <ComboBoxItem>Sin cambios</ComboBoxItem>
+                    <ComboBoxItem>Táctico: ○ ↔ R3</ComboBoxItem>
+                    <ComboBoxItem>Táctico + salto en L1 (✕ ↔ L1)</ComboBoxItem>
+                  </ComboBox>
+                </StackPanel>
+                <CheckBox x:Name="PresetGyroCheck" Content="Giroscopio de baja ganancia al apuntar" />
+                <Button x:Name="PresetCreateButton" Content="Crear perfil shooter" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <CheckBox x:Name="AdsCheck" Content="Bajar la sensibilidad al apuntar" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Si el juego ya tiene un multiplicador de sensibilidad al apuntar, déjalo en 1.00 y ajusta solo este, o al revés. Con los dos a la vez se multiplican." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Botón de apuntar" Width="210" VerticalAlignment="Center" />
+                  <ComboBox x:Name="AdsButtonCombo" Width="220" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Sensibilidad del stick" Width="210" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsSensSlider" Minimum="0.1" Maximum="1" Width="220" />
+                  <TextBlock x:Name="AdsSensText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Fuerza del giroscopio" Width="210" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsGyroSlider" Minimum="0" Maximum="1" Width="220" />
+                  <TextBlock x:Name="AdsGyroText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Transición" Width="210" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsTimeSlider" Minimum="0" Maximum="300" Width="220" />
+                  <TextBlock x:Name="AdsTimeText" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== CALIBRAR Y MEDIR ===== -->
+        <ScrollViewer x:Name="PageMeasure" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Calibrar un stick" Classes="h2" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ComboBox x:Name="CalibrationStickCombo" Width="180" SelectedIndex="0">
+                    <ComboBoxItem>Stick derecho</ComboBoxItem>
+                    <ComboBoxItem>Stick izquierdo</ComboBoxItem>
+                  </ComboBox>
+                  <Button x:Name="CalibrateButton" />
+                  <Button x:Name="CalibrationApplyButton" Content="Aplicar al perfil actual" IsVisible="False" />
+                </StackPanel>
+                <ProgressBar x:Name="CalibrationBar" Minimum="0" Maximum="1" Height="8" />
+                <TextBlock x:Name="CalibrationText" Classes="muted" TextWrapping="Wrap"
+                           Text="Mide dónde reposa tu stick y hasta dónde llega, y calcula la zona muerta más pequeña que no deja deriva." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Campo de tiro" Classes="h2" />
+                <WrapPanel>
+                  <TextBlock Text="Zona muerta del juego" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <ComboBox x:Name="GameDeadzoneCombo" Width="100" Margin="0,0,16,0"
+                            ToolTip.Tip="Simula la zona muerta del juego. Usa siempre la misma para comparar." />
+                  <Button x:Name="AimStartButton" Margin="0,0,16,0" />
+                  <TextBlock x:Name="AimProgressText" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </WrapPanel>
+                <local:AimField x:Name="AimFieldView" Height="400" />
+                <TextBlock Text="Comparación (mediana de las últimas 3 sesiones)" FontWeight="SemiBold" />
+                <TextBlock x:Name="AimEmptyText" Classes="muted" Text="Todavía no hay sesiones." />
+                <StackPanel x:Name="AimTable" Spacing="6" />
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="En todas las columnas, menos es mejor. Dispersión: distancia al centro del blanco (100 % = el borde). Haz al menos 3 sesiones por perfil y cambia un solo ajuste cada vez." />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -293,10 +386,14 @@
           <StackPanel Spacing="12">
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="Elige qué botón recibe el juego cuando aprietas cada botón de tu mando. Los botones cambiados se marcan con borde azul." />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button x:Name="SwapButton" Content="Intercambiar ✕ y ○" />
-              <Button x:Name="ClearRemapButton" Content="Quitar todos los cambios" />
-            </StackPanel>
+            <WrapPanel>
+              <Button x:Name="SwapButton" Margin="0,0,8,8" Content="Intercambiar ✕ y ○" />
+              <Button x:Name="TacticalButton" Margin="0,0,8,8" Content="Táctico: ○ ↔ R3"
+                      ToolTip.Tip="Agacharse o deslizarse con R3 sin soltar la mira" />
+              <Button x:Name="TacticalJumpButton" Margin="0,0,8,8" Content="Táctico + salto en L1"
+                      ToolTip.Tip="Además, ✕ ↔ L1: saltar con el índice" />
+              <Button x:Name="ClearRemapButton" Margin="0,0,8,8" Content="Quitar todos los cambios" />
+            </WrapPanel>
             <WrapPanel x:Name="ButtonsPanel" />
           </StackPanel>
         </ScrollViewer>

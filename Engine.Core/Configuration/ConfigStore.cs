@@ -77,6 +77,6 @@ public static class ConfigStore
     private static bool IsValid(EngineConfig config)
     {
         try { ControllerRuntime.Validate(config); return true; }
-        catch (Exception ex) when (ex is ArgumentException or NullReferenceException) { return false; }
+        catch (ArgumentException) { return false; }
     }
 }

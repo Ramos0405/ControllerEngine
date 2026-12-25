@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Engine.Contracts;
+using Engine.Core.Pipeline.Curves;
+using Engine.Core.Pipeline.Stages;
 
 namespace Engine.UI;
 
@@ -77,7 +79,8 @@ public partial class ResponseEditor : UserControl
     private static double DefaultValue(CurveKind kind) => kind switch
     {
         CurveKind.Power => 1.4,
-        CurveKind.SCurve => 0.5,
+        CurveKind.SCurve or CurveKind.Dynamic => 0.5,
+        CurveKind.Stepped => 0.35,
         _ => 1.0,
     };
 
@@ -102,29 +105,18 @@ public partial class ResponseEditor : UserControl
         CurveValueText.Text = Kind switch
         {
             CurveKind.Power => $"exponente {CurveValueSlider.Value:F2}",
-            CurveKind.SCurve => $"fuerza {CurveValueSlider.Value:F2}",
+            CurveKind.SCurve or CurveKind.Dynamic or CurveKind.Stepped => $"fuerza {CurveValueSlider.Value:F2}",
             _ => "",
         };
         Graph.Response = BuildResponse();
     }
 
-    // Misma matemática que el motor (zona y luego curva), solo para dibujar.
+    // Usa las funciones del propio motor: lo que se dibuja es exactamente lo que se aplica.
     private Func<double, double> BuildResponse()
     {
-        double lower = LowerSlider.Value, upper = UpperSlider.Value, anti = AntiSlider.Value, v = CurveValueSlider.Value;
-        CurveKind kind = Kind;
+        float lower = (float)LowerSlider.Value, upper = (float)UpperSlider.Value, anti = AntiDeadzone;
+        IResponseCurve curve = ResponseCurveFactory.Create(Read().Curve);
 
-        return m =>
-        {
-            if (m <= lower) return 0;
-            double s = Math.Clamp((m - lower) / (upper - lower), 0, 1);
-            double shaped = kind switch
-            {
-                CurveKind.Power => Math.Pow(s, v),
-                CurveKind.SCurve => s + v * (s * s * (3 - 2 * s) - s),
-                _ => s,
-            };
-            return anti + (1 - anti) * shaped;
-        };
+        return m => m <= lower ? 0 : RadialMath.Shape(((float)m - lower) / (upper - lower), curve, anti);
     }
 }

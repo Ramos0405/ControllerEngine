@@ -10,7 +10,11 @@ El programa lee el mando, aplica tus ajustes y lo presenta al juego como un mand
 **Puntería y sticks**
 - Puntería con giroscopio sumada al stick derecho: siempre, o solo mientras aprietas (o no) un botón. Corrige sola la deriva del sensor.
 - Zona muerta, límite exterior y anti-zona muerta, que compensa la zona muerta propia del juego.
-- Curvas de respuesta (lineal, potencia y en S) con editor gráfico, para sticks y gatillos.
+- Curvas de respuesta (lineal, potencia, en S, dinámica y escalonada) con editor gráfico, para sticks y gatillos.
+- Capa de apuntado (ADS): al mantener L2 baja la sensibilidad del stick y del giroscopio, con transición suave.
+- Calibración medida: detecta el centro real de tu stick y calcula la menor zona muerta sin deriva.
+- Campo de tiro que mide adquisición, dispersión y consistencia para comparar perfiles.
+- Perfil shooter listo para usar. Ver la [guía de calibración](docs/calibracion-shooter.md).
 - Suavizado anti-jitter (filtro One Euro).
 
 **Botones**
@@ -111,8 +115,8 @@ La aplicación y la consola no deben ejecutarse a la vez: ambas usan el mando y 
 El recorrido de cada lectura es:
 
 ```text
-Mando → calibración del giro → zona muerta → suavizado → curvas → gatillos
-      → giroscopio → remapeo → turbo → macros → mando Xbox 360 virtual
+Mando → calibración del giro → centro y zona muerta → suavizado → curvas → gatillos
+      → capa ADS → giroscopio → remapeo → turbo → macros → mando Xbox 360 virtual
 ```
 
 ### Crear el instalador

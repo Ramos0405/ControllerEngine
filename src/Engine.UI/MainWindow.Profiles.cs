@@ -75,6 +75,7 @@ public partial class MainWindow
                 _sendTimer.Stop();
                 if (p.Profiles.Any(x => x.Name == _currentProfile)) SendConfig();
             }
+            StopMeasuring(); // el resultado mezclaría dos perfiles
             _loadOnNextConfig = true;
             _currentProfile = p.Current;
         }

@@ -35,6 +35,8 @@
       <ComboBoxItem>Lineal</ComboBoxItem>
       <ComboBoxItem>Potencia (más precisión en el centro)</ComboBoxItem>
       <ComboBoxItem>Curva en S</ComboBoxItem>
+      <ComboBoxItem>Dinámica (seguimiento)</ComboBoxItem>
+      <ComboBoxItem>Escalonada (precisión y giro)</ComboBoxItem>
     </ComboBox>
     <StackPanel Orientation="Horizontal" Spacing="8">
       <Slider x:Name="CurveValueSlider" Minimum="0.4" Maximum="3" Value="1.4" Width="200" />

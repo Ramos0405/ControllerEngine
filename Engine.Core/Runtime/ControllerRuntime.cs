@@ -48,6 +48,16 @@ public sealed class ControllerRuntime
     /// <summary>Lanza ArgumentException si la configuración no se puede usar.</summary>
     public static void Validate(EngineConfig config)
     {
+        try { ValidateValues(config); }
+        catch (NullReferenceException)
+        {
+            // El JSON puede traer "null" en cualquier sección, aunque los tipos digan que no.
+            throw new ArgumentException("La configuración está incompleta o dañada.");
+        }
+    }
+
+    private static void ValidateValues(EngineConfig config)
+    {
         PipelineFactory.Build(config);
         if (!TryParseColor(config.Feedback.LightColor, out _))
             throw new ArgumentException($"Color inválido: '{config.Feedback.LightColor}'. Usa el formato #RRGGBB.");

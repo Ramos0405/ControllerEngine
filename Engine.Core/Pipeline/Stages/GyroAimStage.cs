@@ -12,9 +12,11 @@ public sealed class GyroAimStage : IPipelineStage
     private readonly GyroActivation _activation;
     private readonly ControllerButtons _button;
     private readonly float _scaleX, _scaleY, _deadzone, _anti;
+    private readonly AdsBlend _ads;
 
-    public GyroAimStage(GyroConfig c)
+    public GyroAimStage(GyroConfig c, AdsBlend ads)
     {
+        _ads = ads;
         if (!Enum.IsDefined(c.Activation)) throw new ArgumentException("Modo de activación del giroscopio inválido.");
         if (!(c.Sensitivity is >= 0.1f and <= 5f)) throw new ArgumentException("La sensibilidad del giroscopio debe estar entre 0.1 y 5.");
         if (!(c.DeadzoneDps is >= 0f and <= 20f)) throw new ArgumentException("La zona muerta del giroscopio debe estar entre 0 y 20 °/s.");
@@ -39,7 +41,8 @@ public sealed class GyroAimStage : IPipelineStage
         if (speed <= _deadzone) return input;
 
         // Se resta la zona muerta (en vez de cortar) para que el movimiento empiece desde cero, sin salto.
-        float keep = (speed - _deadzone) / speed;
+        float keep = (speed - _deadzone) / speed * _ads.Factor(in input, _ads.GyroFactor);
+        if (keep <= 0f) return input;
         float gx = motion.YawDps * keep * _scaleX;
         float gy = motion.PitchDps * keep * _scaleY;
 

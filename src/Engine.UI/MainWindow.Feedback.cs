@@ -94,6 +94,7 @@ public partial class MainWindow
 
     private void UpdateFeedbackTexts()
     {
+        UpdateAdsTexts();
         GyroButtonCombo.IsVisible = GyroModeCombo.SelectedIndex != (int)GyroActivation.Always;
         GyroSensText.Text = $"{GyroSensSlider.Value:F1}";
         GyroDeadText.Text = $"{GyroDeadSlider.Value:F1} °/s";

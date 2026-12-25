@@ -27,8 +27,10 @@ public static class PipelineFactory
             config.LeftStick.AntiDeadzone, config.RightStick.AntiDeadzone));
         stages.Add(new TriggerStage(Trigger(config.LeftTrigger), Trigger(config.RightTrigger)));
 
-        // Antes del remapeo: el botón que lo activa es siempre el físico.
-        if (config.Gyro.Enabled) stages.Add(new GyroAimStage(config.Gyro));
+        // Antes del remapeo: los botones que activan estas capas son siempre los físicos.
+        var ads = new AdsBlend(config.Ads);
+        if (config.Ads.Enabled) stages.Add(new AdsStage(ads, config.Ads.Sensitivity, config.RightStick.AntiDeadzone));
+        if (config.Gyro.Enabled) stages.Add(new GyroAimStage(config.Gyro, ads));
 
         var maps = BuildMaps(config.ButtonMap);
         if (maps.Length > 0) stages.Add(new ButtonRemapStage(maps));
@@ -45,17 +47,11 @@ public static class PipelineFactory
         return new ProcessingPipeline(stages.ToArray());
     }
 
-    private static StickDeadzone Deadzone(StickConfig s) => new(s.Deadzone, s.OuterLimit);
+    private static StickDeadzone Deadzone(StickConfig s) => new(s.Deadzone, s.OuterLimit, s.CenterX, s.CenterY);
 
     private static TriggerSettings Trigger(TriggerConfig t) => new(t.Min, t.Max, Curve(t.Curve));
 
-    private static IResponseCurve Curve(CurveConfig c) => c.Kind switch
-    {
-        CurveKind.Linear => LinearCurve.Instance,
-        CurveKind.Power => new PowerCurve(c.Value),
-        CurveKind.SCurve => new SCurve(c.Value),
-        _ => throw new ArgumentOutOfRangeException(nameof(c), $"Curva desconocida: {c.Kind}"),
-    };
+    private static IResponseCurve Curve(CurveConfig c) => ResponseCurveFactory.Create(c);
 
     private static (ControllerButtons Source, ControllerButtons Target)[] BuildMaps(List<ButtonMapConfig> list)
     {

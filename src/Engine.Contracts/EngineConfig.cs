@@ -1,17 +1,21 @@
 namespace Engine.Contracts;
 
-public enum CurveKind { Linear, Power, SCurve }
+public enum CurveKind { Linear, Power, SCurve, Dynamic, Stepped }
 
 public sealed record CurveConfig
 {
     public CurveKind Kind { get; init; } = CurveKind.Linear;
 
-    /// <summary>Exponente (Power) o fuerza 0..1 (SCurve). En Linear no se usa.</summary>
+    /// <summary>Exponente (Power) o fuerza 0..1 (SCurve, Dynamic, Stepped). En Linear no se usa.</summary>
     public float Value { get; init; } = 1f;
 }
 
 public sealed record StickConfig
 {
+    /// <summary>Dónde reposa de verdad el stick (-0.3 a 0.3). Lo mide la calibración; se resta antes de la zona muerta.</summary>
+    public float CenterX { get; init; }
+    public float CenterY { get; init; }
+
     public float Deadzone { get; init; } = 0.08f;
     public float OuterLimit { get; init; } = 1f;
 
@@ -78,6 +82,16 @@ public sealed record MacroConfig
     public List<MacroStepConfig> Steps { get; init; } = [];
 }
 
+/// <summary>Capa de apuntado: mientras mantienes el botón, el stick derecho (y el giro) pierden sensibilidad.</summary>
+public sealed record AdsConfig
+{
+    public bool Enabled { get; init; }
+    public string Button { get; init; } = "L2";      // botón físico, antes del remapeo
+    public float Sensitivity { get; init; } = 0.65f; // 0.1 a 1: factor sobre el stick derecho
+    public float GyroFactor { get; init; } = 0.5f;   // 0 a 1: factor sobre el giroscopio (0 = sin giro al apuntar)
+    public int TransitionMs { get; init; } = 80;     // 0 a 500: evita el tirón al entrar y salir
+}
+
 public enum GyroActivation { Always, WhileHeld, WhileReleased }
 
 /// <summary>Apuntar girando el mando: el giro se suma al stick derecho.</summary>
@@ -108,6 +122,7 @@ public sealed record EngineConfig
     public TriggerConfig LeftTrigger { get; init; } = new();
     public TriggerConfig RightTrigger { get; init; } = new();
     public SmoothingConfig Smoothing { get; init; } = new();
+    public AdsConfig Ads { get; init; } = new();
     public GyroConfig Gyro { get; init; } = new();
     public FeedbackConfig Feedback { get; init; } = new();
     public List<ButtonMapConfig> ButtonMap { get; init; } = [];

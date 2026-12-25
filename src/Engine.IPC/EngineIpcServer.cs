@@ -48,7 +48,7 @@ public sealed class EngineIpcServer
                 await ServeClientAsync(pipe, ct);
             }
             catch (OperationCanceledException) { return; }
-            catch (IOException) { /* el panel se cerró de golpe: esperamos al siguiente */ }
+            catch (Exception) { /* el panel se cerró de golpe o algo falló con él: esperamos al siguiente */ }
         }
     }
 
@@ -119,7 +119,10 @@ public sealed class EngineIpcServer
                 if (message is ProfileCommandMessage command)
                 {
                     try { _profiles.Execute(command); } // la confirmación sale del bucle de envío
-                    catch (ArgumentException ex) { await SendAsync(new ErrorMessage(ex.Message)); }
+                    catch (Exception ex) when (ex is not OperationCanceledException and not IOException)
+                    {
+                        await SendAsync(new ErrorMessage(ex.Message));
+                    }
                 }
                 else if (message is TestRumbleMessage)
                 {
