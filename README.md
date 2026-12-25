@@ -1,61 +1,129 @@
 # ControllerEngine
 
-Motor de controladores para DualShock 4 y DualSense en Windows, con panel de control.
-Alternativa modular a DS4Windows, hecha con C# y .NET 10.
+Usa tu DualShock 4 o DualSense en cualquier juego de Windows, por USB o Bluetooth.
+Es una alternativa modular a DS4Windows, hecha con C# y .NET 10, con panel de control en español.
 
-## Qué hace
+El programa lee el mando, aplica tus ajustes y lo presenta al juego como un mando de Xbox 360.
 
-- Lee el mando por USB o Bluetooth (HidSharp), con batería y giroscopio.
-- Lo emula como un mando Xbox 360 virtual (ViGEm) y devuelve la vibración del juego al mando.
-- Puntería por giroscopio con calibración automática, sumada al stick derecho.
-- Zona muerta, anti-zona muerta, curvas de respuesta y suavizado anti-jitter.
-- Remapeo (incluidos L2/R2), turbo y macros.
-- Gatillos adaptativos del DualSense y color de la barra de luz.
-- Perfiles con cambio automático según el juego abierto; se pueden exportar e importar.
-- Panel con vista en vivo, editor de curvas y telemetría (Avalonia).
+## Funciones
 
-## Requisitos
+**Puntería y sticks**
+- Puntería con giroscopio sumada al stick derecho: siempre, o solo mientras aprietas (o no) un botón. Corrige sola la deriva del sensor.
+- Zona muerta, límite exterior y anti-zona muerta, que compensa la zona muerta propia del juego.
+- Curvas de respuesta (lineal, potencia y en S) con editor gráfico, para sticks y gatillos.
+- Suavizado anti-jitter (filtro One Euro).
 
-- Windows 10/11 de 64 bits
-- [ViGEmBus](https://github.com/nefarius/ViGEmBus) (mando virtual)
-- [HidHide](https://github.com/nefarius/HidHide) (recomendado, evita la doble entrada)
-- SDK de .NET 10 para compilar
+**Botones**
+- Remapeo de cualquier botón, incluidos L2 y R2.
+- Turbo de 1 a 30 pulsaciones por segundo.
+- Macros de hasta 64 pasos: una vez, mientras mantienes el botón o alternando.
 
-## Estructura
+**Mando**
+- Vibración del juego, con fuerza ajustable.
+- Gatillos adaptativos del DualSense (resistencia, disparo o vibración), aunque el juego no los soporte.
+- Color de la barra de luz, nivel de batería y aviso con luz roja al 15 % o menos.
+
+**Perfiles**
+- Cada perfil guarda todos los ajustes.
+- Cambio automático al abrir un juego, y vuelta al perfil anterior al salir.
+- Exportar e importar perfiles para compartirlos.
+
+**Panel**
+- Vista en vivo de sticks, gatillos y botones.
+- Telemetría: frecuencia de lectura, estabilidad y tiempo de proceso.
+- Sigue funcionando en la bandeja del sistema, puede iniciarse con Windows y busca actualizaciones.
+
+## Mandos compatibles
+
+| | DualShock 4 | DualSense / Edge |
+|---|:---:|:---:|
+| USB y Bluetooth | ✓ | ✓ |
+| Giroscopio, batería, vibración y luz | ✓ | ✓ |
+| Gatillos adaptativos | — | ✓ |
+
+> **Estado:** Bluetooth, giroscopio, vibración, luz y gatillos adaptativos son recientes. Tienen pruebas
+> automáticas, pero aún falta validarlos con mandos físicos.
+
+Por ahora se usa un mando a la vez. Si hay varios conectados, tienen prioridad los de USB.
+
+## Instalación
+
+1. Instala [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases), que crea el mando virtual.
+2. Instala [HidHide](https://github.com/nefarius/HidHide/releases) (recomendado): evita que el juego vea dos mandos a la vez.
+3. Descarga el instalador desde [Releases](https://github.com/Ramos0405/ControllerEngine/releases) y ejecútalo.
+4. Conecta el mando por USB o empareja el mando por Bluetooth. Para emparejarlo, mantén **PS + Share** (DualShock 4)
+   o **PS + Create** (DualSense) hasta que la luz parpadee, y agrégalo en la configuración de Bluetooth de Windows.
+
+Necesitas Windows 10 u 11 de 64 bits.
+
+### Configurar HidHide
+
+En *HidHide Configuration Client*:
+
+1. En **Applications**, agrega `ControllerEngine.exe`. Sin este paso, el programa tampoco verá el mando.
+2. En **Devices**, marca tu mando y activa el ocultamiento.
+3. Vuelve a conectar el mando.
+
+## Primeros pasos
+
+- **Perfil por juego:** en *Perfiles y juegos*, crea un perfil, abre el juego, elígelo en la lista y agrégalo.
+- **Giroscopio:** actívalo y deja el mando quieto sobre la mesa un segundo para que se calibre. Si la mira va al revés, usa las casillas de invertir.
+- **Anti-zona muerta:** súbela hasta que la mira responda al mínimo toque, sin moverse sola.
+- **Macros:** cada paso es botón y milisegundos, separados por `;`. En `Cross 50; - 100; Cross+Circle 80`, el `-` es una pausa y el `+` junta botones.
+
+Algunos juegos en línea prohíben las macros y el turbo. Revisa sus reglas antes de usarlos.
+
+## Solución de problemas
+
+| Problema | Qué revisar |
+|---|---|
+| «Sin mando» | Que esté encendido, que DS4Windows o Steam no lo estén usando y que `ControllerEngine.exe` esté agregado en HidHide. |
+| «Mando virtual: no disponible» | Instala ViGEmBus y reinicia el programa. |
+| El juego recibe cada botón dos veces | Oculta el mando físico con HidHide y desactiva Steam Input para ese juego. |
+| La mira se mueve sola | Deja el mando quieto un segundo. Si sigue, sube la zona muerta o baja la anti-zona muerta. |
+
+## Dónde se guarda la configuración
+
+En `%AppData%\ControllerEngine\profiles.json`. Si vienes de una versión anterior, tu `config.json` se convierte
+en el perfil «Predeterminado». Para usar otra carpeta, define la variable de entorno `CONTROLLERENGINE_DATA`.
+
+## Desarrollo
+
+Requiere el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+dotnet run --project src/Engine.UI            # aplicación completa
+dotnet run --project src/Engine.Host.Console  # motor sin panel, para depurar
+dotnet test tests/Engine.Tests                # pruebas
+```
+
+La aplicación y la consola no deben ejecutarse a la vez: ambas usan el mando y el mismo canal de comunicación.
 
 | Proyecto | Qué hace |
 |---|---|
-| `Engine.Contracts` | Configuración y mensajes compartidos |
-| `Engine.Core` | Lectura HID, pipeline y mando virtual |
-| `Engine.IPC` | Servicio del motor y canal con el panel |
-| `Engine.UI` | Aplicación de escritorio (panel + bandeja) |
-| `Engine.Host.Console` | Motor sin interfaz, para depurar |
+| `Engine.Core` | Lectura del mando, procesamiento, mando virtual, respuesta al mando y perfiles |
+| `src/Engine.Contracts` | Configuración y mensajes compartidos |
+| `src/Engine.IPC` | Servicio del motor, canal con el panel y detección del juego abierto |
+| `src/Engine.UI` | Aplicación de escritorio (panel y bandeja) |
+| `src/Engine.Host.Console` | Motor en consola |
+| `tests/Engine.Tests` | Pruebas automáticas |
 
-## Ejecutar
+El recorrido de cada lectura es:
 
-```powershell
-dotnet run --project src/Engine.UI
+```text
+Mando → calibración del giro → zona muerta → suavizado → curvas → gatillos
+      → giroscopio → remapeo → turbo → macros → mando Xbox 360 virtual
 ```
 
-## Pruebas
-
-```powershell
-dotnet test tests/Engine.Tests
-```
-
-## Configuración
-
-Los perfiles se guardan en `%AppData%\ControllerEngine\profiles.json`. Un `config.json` de una versión
-anterior se convierte en el perfil «Predeterminado». La variable `CONTROLLERENGINE_DATA` permite usar otra carpeta.
-
-## Crear el instalador
+### Crear el instalador
 
 Requiere [Inno Setup](https://jrsoftware.org/isdl.php).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1
+powershell -ExecutionPolicy Bypass -File Installer\build-installer.ps1 -Version 0.3.0
 ```
 
-## HidHide
+### Publicar una versión
 
-Agrega `ControllerEngine.exe` a la pestaña **Applications** de HidHide, o el programa no verá el mando.
+Al subir una etiqueta `v*` (por ejemplo, `v0.3.0`), GitHub Actions crea el instalador y publica la versión.
+Las aplicaciones ya instaladas la ofrecerán como actualización.
