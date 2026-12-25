@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         BuildChips();
         BuildButtonCards();
         InitMacroPage();
+        InitUpdates();
         UpdateSmoothingTexts();
         RefreshPadRings();
         ShowPage(0);
