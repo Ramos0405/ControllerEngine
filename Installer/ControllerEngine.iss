@@ -1,5 +1,7 @@
-﻿#define MyAppName "ControllerEngine"
-#define MyAppVersion "0.1.0"
+﻿#ifndef MyAppVersion
+  #define MyAppVersion "0.1.0"
+#endif
+#define MyAppName "ControllerEngine"
 #define MyAppExe "ControllerEngine.exe"
 
 [Setup]
@@ -40,14 +42,21 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: deskto
 
 [Registry]
 ; Es la misma entrada que usa la opción "Iniciar con Windows" del menú de la bandeja.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ControllerEngine"; ValueData: """{app}\{#MyAppExe}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart
+; En una actualización silenciosa no se toca, para respetar lo que hayas elegido.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ControllerEngine"; ValueData: """{app}\{#MyAppExe}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart; Check: not IsUpdate
 
 [Run]
 Filename: "{app}\{#MyAppExe}"; Description: "Abrir ControllerEngine"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExe}"; Flags: nowait; Check: IsUpdate
 
 [Code]
 const
   NL = #13#10;
+
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
 
 procedure StopRunningApp();
 var

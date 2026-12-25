@@ -1,10 +1,14 @@
+param(
+    [string]$Version = "0.1.0"
+)
+
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 
 # 1) Publicar la aplicacion (un solo .exe con .NET incluido)
 Push-Location $root
 dotnet publish src/Engine.UI/Engine.UI.csproj -c Release -r win-x64 --self-contained true `
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:Version=$Version" -o publish
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw "Fallo dotnet publish" }
 Pop-Location
 
@@ -18,8 +22,13 @@ $iscc = $roots |
 if (-not $iscc) { throw "No encuentro Inno Setup. Instalalo desde https://jrsoftware.org/isdl.php" }
 
 # 3) Crear el instalador
-& $iscc "$PSScriptRoot\ControllerEngine.iss"
+& $iscc "/DMyAppVersion=$Version" "$PSScriptRoot\ControllerEngine.iss"
 if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion del instalador" }
 
+# 4) Huella SHA-256 (la aplicacion la comprueba antes de instalar una actualizacion)
+$setup = Join-Path $PSScriptRoot "Output\ControllerEngine-Setup-$Version.exe"
+$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+"$hash  $(Split-Path $setup -Leaf)" | Set-Content "$setup.sha256" -Encoding ascii
+
 Write-Host ""
-Write-Host "Listo. Instalador en: $PSScriptRoot\Output"
+Write-Host "Listo. Version $Version en: $PSScriptRoot\Output"
