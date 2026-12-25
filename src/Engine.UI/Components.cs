@@ -1,13 +1,14 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Win32;
 
 namespace Engine.UI;
 
 /// <summary>Controlador externo que ControllerEngine necesita. La versión es fija: es la que está probada.</summary>
-public sealed record Component(string Name, string Version, string Purpose, string Service, long Size, string Url, string PageUrl)
+public sealed record Component(string Name, string Version, string Purpose, string Service, long Size, string Sha256, string Url, string PageUrl)
 {
     public bool IsInstalled
     {
@@ -24,18 +25,21 @@ public static class Components
     private const string Publisher = "Nefarius Software Solutions e.U.";
     private const int UserCancelled = 1223;
 
+    // Las huellas SHA-256 son las del catálogo de winget (microsoft/winget-pkgs) para estas mismas direcciones.
     public static readonly Component[] All =
     [
         new("ViGEmBus", "1.22.0", "Crea el mando virtual Xbox 360 que ve el juego. Sin él, la aplicación no funciona.", "ViGEmBus", 6_278_576,
+            "89220A7865076B342892F98865F3499FB7C4CFD673159E89D352C360FD014C6A",
             "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe",
             "https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0"),
         new("HidHide", "1.5.230", "Oculta tu mando físico al juego para que no reciba cada botón dos veces.", "HidHide", 8_078_016,
+            "F4BBBCB82E6258641B887C74BC81C4C5F66E4AA811808DFC304347687B7605F6",
             "https://github.com/nefarius/HidHide/releases/download/v1.5.230.0/HidHide_1.5.230_x64.exe",
             "https://github.com/nefarius/HidHide/releases/tag/v1.5.230.0"),
     ];
 
     /// <summary>
-    /// Descarga el instalador oficial, comprueba quién lo firma y lo abre. Llamar solo después de que la persona acepte.
+    /// Descarga el instalador oficial, comprueba su huella y quién lo firma, y lo abre. Llamar solo después de que la persona acepte.
     /// Devuelve false si se canceló el permiso de administrador.
     /// </summary>
     public static async Task<bool> InstallAsync(Component c, IProgress<double> progress, CancellationToken ct = default)
@@ -48,7 +52,8 @@ public static class Components
 
             // Abierto mientras se comprueba y se ejecuta: así nadie puede cambiarlo entre medias.
             using FileStream guard = new(file, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (guard.Length != c.Size || !IsSignedBy(file, Publisher))
+            string hash = Convert.ToHexString(await SHA256.HashDataAsync(guard, ct));
+            if (hash != c.Sha256 || !IsSignedBy(file, Publisher))
                 throw new InvalidOperationException("La descarga no es la original del fabricante. No se instalará.");
 
             using Process? installer = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
@@ -100,15 +105,27 @@ public static class Components
     {
         if (HidHideCli is not { } cli) return null;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        Process? p = null;
         try
         {
-            using Process? p = Process.Start(new ProcessStartInfo(cli, args) { RedirectStandardOutput = true, CreateNoWindow = true });
+            p = Process.Start(new ProcessStartInfo(cli, args)
+            {
+                RedirectStandardInput = true, RedirectStandardOutput = true, CreateNoWindow = true,
+            });
             if (p is null) return null;
+            p.StandardInput.Close(); // para que nunca se quede esperando al teclado
             string output = await p.StandardOutput.ReadToEndAsync(timeout.Token);
             await p.WaitForExitAsync(timeout.Token);
             return p.ExitCode == 0 ? output : null;
         }
-        catch (Exception ex) when (ex is Win32Exception or OperationCanceledException) { return null; }
+        catch (Exception ex) when (ex is Win32Exception or IOException or OperationCanceledException) { return null; }
+        finally
+        {
+            // Si se cuelga y sigue abierto, HidHide rechaza a cualquier otro programa.
+            try { if (p is { HasExited: false }) p.Kill(); }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { }
+            p?.Dispose();
+        }
     }
 
     // ---------- Firma digital ----------
@@ -133,6 +150,8 @@ public static class Components
             {
                 Size = Marshal.SizeOf<WintrustData>(),
                 UiChoice = 2,        // sin ventanas
+                RevocationChecks = 1, // también si el certificado fue anulado
+                ProviderFlags = 0x40, // en toda la cadena
                 UnionChoice = 1,     // es un archivo
                 File = pointer,
                 StateAction = 1,     // comprobar

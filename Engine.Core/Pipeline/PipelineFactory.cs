@@ -65,6 +65,8 @@ public static class PipelineFactory
                 throw new ArgumentException($"Botón de origen inválido: '{m.Source}'.");
             if (!Enum.TryParse(m.Target, out ControllerButtons target))
                 throw new ArgumentException($"Botón de destino inválido: '{m.Target}'.");
+            if (maps.Any(x => x.Source == source))
+                throw new ArgumentException($"El botón '{m.Source}' está cambiado más de una vez.");
             maps.Add((source, target));
         }
         return maps.ToArray();

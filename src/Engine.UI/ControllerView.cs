@@ -80,7 +80,8 @@ public sealed class ControllerView : Control
 
     public void SetRemaps(IEnumerable<ButtonMapConfig> map)
     {
-        _remaps = map.ToDictionary(m => m.Source, m => m.Target);
+        _remaps = [];
+        foreach (ButtonMapConfig m in map) _remaps.TryAdd(m.Source, m.Target); // el motor rechaza los repetidos; aquí no deben cerrar el panel
         InvalidateVisual();
     }
 

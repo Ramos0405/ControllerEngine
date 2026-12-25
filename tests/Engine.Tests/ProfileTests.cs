@@ -21,6 +21,13 @@ public sealed class ProfileTests : IDisposable
     }
 
     [Fact]
+    public void Rechaza_un_boton_cambiado_dos_veces() => Assert.Throws<ArgumentException>(() =>
+        ControllerRuntime.Validate(new EngineConfig
+        {
+            ButtonMap = [new() { Source = "Cross", Target = "Circle" }, new() { Source = "Cross", Target = "Square" }],
+        }));
+
+    [Fact]
     public void Migra_el_config_json_antiguo_sin_borrarlo()
     {
         string old = Path.Combine(_folder, "config.json");
