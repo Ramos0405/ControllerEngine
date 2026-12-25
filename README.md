@@ -45,8 +45,8 @@ El programa lee el mando, aplica tus ajustes y lo presenta al juego como un mand
 | Giroscopio, batería, vibración y luz | ✓ | ✓ |
 | Gatillos adaptativos | — | ✓ |
 
-> **Estado:** Bluetooth, giroscopio, vibración, luz y gatillos adaptativos son recientes. Tienen pruebas
-> automáticas, pero aún falta validarlos con mandos físicos.
+> **Estado:** el DualSense por USB está probado con un mando real (lectura, giroscopio, batería, vibración, luz y
+> gatillos adaptativos). Bluetooth y el DualShock 4 solo tienen pruebas automáticas por ahora.
 
 Por ahora se usa un mando a la vez. Si hay varios conectados, tienen prioridad los de USB.
 

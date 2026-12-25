@@ -40,7 +40,6 @@ public static class ShooterPreset
     private static ButtonMapConfig[] Swap(string a, string b) =>
         [new() { Source = a, Target = b }, new() { Source = b, Target = a }];
 
-    // Una zona muerta por debajo de 0.05 solo es segura si se midió con la calibración (que deja el centro corregido).
-    private static StickConfig Stick(StickConfig s) =>
-        s.CenterX != 0f || s.CenterY != 0f ? s : s with { Deadzone = Math.Max(s.Deadzone, 0.05f) };
+    // La calibración nunca da menos de 0.02: por debajo de eso nadie lo midió, y se usa un valor seguro.
+    private static StickConfig Stick(StickConfig s) => s.Deadzone < 0.02f ? s with { Deadzone = 0.05f } : s;
 }

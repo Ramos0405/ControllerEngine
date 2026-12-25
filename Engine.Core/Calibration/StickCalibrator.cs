@@ -21,7 +21,7 @@ public sealed class StickCalibrator
     public const int ReleasesNeeded = 8;
     private const int Sectors = 24, LapsNeeded = 2;
     private const float FlickMagnitude = 0.6f, RestMagnitude = 0.3f;
-    private const double SettleSeconds = 0.3, RestSeconds = 0.4;
+    private const double SettleSeconds = 0.15, RestSeconds = 0.2;
     private const float InnerMargin = 0.015f, OuterMargin = 0.98f;
 
     private readonly List<(float X, float Y)> _rest = [];
