@@ -27,10 +27,21 @@ jobs:
           $version = "${{ github.ref_name }}".TrimStart("v")
           ./Installer/build-installer.ps1 -Version $version
 
+      # Hasta la 0.4.1 la aplicación se llamaba ControllerEngine y solo reconoce instaladores con ese nombre.
+      - name: Copia para actualizar desde versiones antiguas
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $old = "Installer/Output/ControllerEngine-Setup-$version.exe"
+          Copy-Item "Installer/Output/CT3-Setup-$version.exe" $old
+          "$((Get-FileHash $old -Algorithm SHA256).Hash.ToLower())  $(Split-Path $old -Leaf)" | Set-Content "$old.sha256" -Encoding ascii
+
       - name: Publicar release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
+            Installer/Output/CT3-Setup-*.exe
             Installer/Output/ControllerEngine-Setup-*.exe
             Installer/Output/ControllerEngine-Setup-*.exe.sha256
+            Installer/Output/CT3-Setup-*.exe.sha256

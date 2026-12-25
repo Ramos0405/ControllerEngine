@@ -43,11 +43,14 @@
       <Setter Property="Background" Value="#E8ECF3" />
       <Setter Property="TextElement.Foreground" Value="#12151C" />
     </Style>
+    <Style Selector="ListBox.compact ListBoxItem">
+      <Setter Property="Padding" Value="9,8" />
+    </Style>
   </Application.Styles>
 
   <TrayIcon.Icons>
     <TrayIcons>
-      <TrayIcon Icon="/Assets/icon.ico" ToolTipText="ControllerEngine" Clicked="OnTrayClicked">
+      <TrayIcon Icon="/Assets/icon.ico" ToolTipText="CT3" Clicked="OnTrayClicked">
         <TrayIcon.Menu>
           <NativeMenu>
             <NativeMenuItem Header="Abrir panel" Click="OnOpenClick" />

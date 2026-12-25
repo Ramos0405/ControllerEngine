@@ -4,16 +4,38 @@ using Engine.Core.Runtime;
 
 namespace Engine.Core.Configuration;
 
-/// <summary>Guarda los perfiles en %AppData%\ControllerEngine\profiles.json.</summary>
+/// <summary>Guarda los perfiles en %AppData%\CT3\profiles.json.</summary>
 public static class ConfigStore
 {
     private static readonly JsonSerializerOptions FileOptions = new(PipeProtocol.Json) { WriteIndented = true };
 
-    /// <summary>La variable CONTROLLERENGINE_DATA permite usar otra carpeta (pruebas, versión portátil).</summary>
+    /// <summary>La variable CT3_DATA permite usar otra carpeta (pruebas, versión portátil).</summary>
     public static string DefaultFolder =>
-        Environment.GetEnvironmentVariable("CONTROLLERENGINE_DATA") is { Length: > 0 } custom
+        Environment.GetEnvironmentVariable("CT3_DATA") is { Length: > 0 } custom
             ? custom
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ControllerEngine");
+            : UserFolder.Value;
+
+    private static readonly Lazy<string> UserFolder = new(() =>
+        InheritOldFolder(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)));
+
+    /// <summary>
+    /// Antes la aplicación se llamaba ControllerEngine. La primera vez copia aquellos datos a la carpeta nueva;
+    /// los originales no se tocan, por si se vuelve a una versión anterior.
+    /// </summary>
+    public static string InheritOldFolder(string appData)
+    {
+        string current = Path.Combine(appData, "CT3"), old = Path.Combine(appData, "ControllerEngine"), partial = current + ".tmp";
+        if (Directory.Exists(current) || !Directory.Exists(old)) return current;
+        try
+        {
+            Directory.CreateDirectory(partial);
+            foreach (string file in Directory.GetFiles(old))
+                File.Copy(file, Path.Combine(partial, Path.GetFileName(file)), overwrite: true);
+            Directory.Move(partial, current); // al final, para no dar por buena una copia a medias
+            return current;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return old; }
+    }
 
     public static ProfilesConfig Load(string? folder = null)
     {

@@ -2,8 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Engine.UI"
         x:Class="Engine.UI.MainWindow"
-        Title="ControllerEngine"
-        Width="1100" Height="820" MinWidth="900" MinHeight="640"
+        Title="CT3"
+        Width="1100" Height="820" MinWidth="1040" MinHeight="640"
+        Icon="/Assets/icon.ico"
         Background="#222733">
 
   <Grid RowDefinitions="Auto,Auto,*">
@@ -29,9 +30,11 @@
           <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Center" />
           <TextBlock x:Name="StatusTitle" Text="Sin conexión" VerticalAlignment="Center" />
         </StackPanel>
-        <ComboBox x:Name="ProfileCombo" MinWidth="170" VerticalAlignment="Center" Margin="0,0,20,0"
+        <Image Source="/Assets/logo.png" Height="36" Margin="0,0,14,0" VerticalAlignment="Center"
+               RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="CT3" />
+        <ComboBox x:Name="ProfileCombo" Width="140" VerticalAlignment="Center" Margin="0,0,10,0"
                   AutomationProperties.Name="Perfil" ToolTip.Tip="Perfil activo" />
-        <ListBox x:Name="Nav" Classes="tabs" SelectedIndex="0" Background="Transparent">
+        <ListBox x:Name="Nav" Classes="tabs compact" SelectedIndex="0" Background="Transparent">
           <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
           <ListBoxItem>Mando</ListBoxItem>
           <ListBoxItem>Medir</ListBoxItem>
@@ -527,7 +530,7 @@
               <TextBlock Text="Permiso en HidHide" Classes="h2" />
               <TextBlock x:Name="HidHideText" Classes="muted" TextWrapping="Wrap" />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="HidHideAllowButton" Content="Permitir ControllerEngine" IsVisible="False" />
+                <Button x:Name="HidHideAllowButton" Content="Permitir CT3" IsVisible="False" />
                 <Button x:Name="HidHideOpenButton" Content="Abrir HidHide" />
               </StackPanel>
             </StackPanel>

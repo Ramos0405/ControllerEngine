@@ -5,13 +5,13 @@ namespace Engine.UI;
 
 internal static class Program
 {
-    private const string ShowEventName = @"Local\ControllerEngine.ShowWindow";
+    private const string ShowEventName = @"Local\CT3.ShowWindow";
     private static EventWaitHandle? _showEvent;
 
     [STAThread]
     public static int Main(string[] args)
     {
-        using var mutex = new Mutex(true, @"Local\ControllerEngine.SingleInstance", out bool isFirst);
+        using var mutex = new Mutex(true, @"Local\CT3.SingleInstance", out bool isFirst);
         if (!isFirst)
         {
             // Ya hay una copia en marcha: le pedimos que muestre su ventana y salimos.

@@ -5,7 +5,7 @@ namespace Engine.UI;
 public static class AutoStart
 {
     private const string KeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "ControllerEngine";
+    private const string ValueName = "CT3";
 
     public static bool IsSupported =>
         Environment.ProcessPath is { } path &&

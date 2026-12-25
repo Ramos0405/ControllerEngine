@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace Engine.UI;
 
-/// <summary>Controlador externo que ControllerEngine necesita. La versión es fija: es la que está probada.</summary>
+/// <summary>Controlador externo que CT3 necesita. La versión es fija: es la que está probada.</summary>
 public sealed record Component(string Name, string Version, string Purpose, string Service, long Size, string Sha256, string Url, string PageUrl)
 {
     public bool IsInstalled
@@ -44,7 +44,7 @@ public static class Components
     /// </summary>
     public static async Task<bool> InstallAsync(Component c, IProgress<double> progress, CancellationToken ct = default)
     {
-        string folder = Directory.CreateTempSubdirectory("ControllerEngine-").FullName;
+        string folder = Directory.CreateTempSubdirectory("CT3-").FullName;
         try
         {
             string file = Path.Combine(folder, Path.GetFileName(new Uri(c.Url).LocalPath));
@@ -92,6 +92,18 @@ public static class Components
         if (Environment.ProcessPath is not { } self) return false;
         await RunCliAsync("--app-reg", self);
         return await IsAllowedInHidHideAsync() == true;
+    }
+
+    /// <summary>
+    /// El ejecutable se llamaba ControllerEngine.exe. Si la persona ya lo había autorizado en esta misma carpeta,
+    /// el permiso pasa a CT3.exe; si no, tras actualizar saldría «Sin mando».
+    /// </summary>
+    public static async Task InheritHidHidePermissionAsync()
+    {
+        if (Environment.ProcessPath is not { } self || await RunCliAsync("--app-list") is not { } list) return;
+        string old = Path.Combine(Path.GetDirectoryName(self)!, "ControllerEngine.exe");
+        bool Allowed(string path) => list.Contains($"\"{path}\"", StringComparison.OrdinalIgnoreCase);
+        if (Allowed(old) && !Allowed(self)) await RunCliAsync("--app-reg", self);
     }
 
     public static bool OpenHidHide()

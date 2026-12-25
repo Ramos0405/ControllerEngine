@@ -22,11 +22,11 @@ $iscc = $roots |
 if (-not $iscc) { throw "No encuentro Inno Setup. Instalalo desde https://jrsoftware.org/isdl.php" }
 
 # 3) Crear el instalador
-& $iscc "/DMyAppVersion=$Version" "$PSScriptRoot\ControllerEngine.iss"
+& $iscc "/DMyAppVersion=$Version" "$PSScriptRoot\CT3.iss"
 if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion del instalador" }
 
 # 4) Huella SHA-256 (la aplicacion la comprueba antes de instalar una actualizacion)
-$setup = Join-Path $PSScriptRoot "Output\ControllerEngine-Setup-$Version.exe"
+$setup = Join-Path $PSScriptRoot "Output\CT3-Setup-$Version.exe"
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
 "$hash  $(Split-Path $setup -Leaf)" | Set-Content "$setup.sha256" -Encoding ascii
 

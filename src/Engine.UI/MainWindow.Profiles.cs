@@ -10,7 +10,7 @@ namespace Engine.UI;
 public partial class MainWindow
 {
     private const int MaxImportBytes = 1024 * 1024;
-    private static readonly FilePickerFileType ProfileFile = new("Perfil de ControllerEngine") { Patterns = ["*.json"] };
+    private static readonly FilePickerFileType ProfileFile = new("Perfil de CT3") { Patterns = ["*.json"] };
 
     private string? _currentProfile;
     private ProfilesMessage? _profiles;

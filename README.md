@@ -1,4 +1,8 @@
-# ControllerEngine
+# CT3
+
+<img src="docs/logo.png" alt="Logo de CT3" width="420">
+
+Antes se llamaba ControllerEngine. Si ya lo usabas, tus perfiles pasan solos a la versión nueva.
 
 Usa tu DualShock 4 o DualSense en cualquier juego de Windows, por USB o Bluetooth.
 Es una alternativa modular a DS4Windows, hecha con C# y .NET 10, con panel de control en español.
@@ -68,7 +72,7 @@ Necesitas Windows 10 u 11 de 64 bits.
 
 En *HidHide Configuration Client*:
 
-1. En **Applications**, agrega `ControllerEngine.exe` (o pulsa *Permitir ControllerEngine* en la pestaña *Componentes*). Sin este paso, el programa tampoco verá el mando.
+1. En **Applications**, agrega `CT3.exe` (o pulsa *Permitir CT3* en la pestaña *Componentes*). Sin este paso, el programa tampoco verá el mando.
 2. En **Devices**, marca tu mando y activa el ocultamiento.
 3. Vuelve a conectar el mando.
 
@@ -85,15 +89,15 @@ Algunos juegos en línea prohíben las macros y el turbo. Revisa sus reglas ante
 
 | Problema | Qué revisar |
 |---|---|
-| «Sin mando» | Que esté encendido, que DS4Windows o Steam no lo estén usando y que `ControllerEngine.exe` esté agregado en HidHide. |
+| «Sin mando» | Que esté encendido, que DS4Windows o Steam no lo estén usando y que `CT3.exe` esté agregado en HidHide. |
 | «Mando virtual: no disponible» | Instala ViGEmBus desde *Componentes* y reinicia el programa. |
 | El juego recibe cada botón dos veces | Oculta el mando físico con HidHide y desactiva Steam Input para ese juego. |
 | La mira se mueve sola | Deja el mando quieto un segundo. Si sigue, sube la zona muerta o baja la anti-zona muerta. |
 
 ## Dónde se guarda la configuración
 
-En `%AppData%\ControllerEngine\profiles.json`. Si vienes de una versión anterior, tu `config.json` se convierte
-en el perfil «Predeterminado». Para usar otra carpeta, define la variable de entorno `CONTROLLERENGINE_DATA`.
+En `%AppData%\CT3\profiles.json`. Si vienes de una versión anterior, tu `config.json` se convierte
+en el perfil «Predeterminado». Para usar otra carpeta, define la variable de entorno `CT3_DATA`.
 
 ## Desarrollo
 

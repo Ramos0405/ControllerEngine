@@ -19,7 +19,7 @@ public partial class MainWindow
         {
             HidHideText.Text = await Components.AllowInHidHideAsync()
                 ? "Listo. Desconecta y vuelve a conectar el mando."
-                : "No se pudo autorizar. Abre HidHide y agrega ControllerEngine.exe en «Applications».";
+                : "No se pudo autorizar. Abre HidHide y agrega CT3.exe en «Applications».";
             HidHideAllowButton.IsVisible = await Components.IsAllowedInHidHideAsync() == false;
         };
         HidHideOpenButton.Click += (_, _) => Components.OpenHidHide();
@@ -68,9 +68,9 @@ public partial class MainWindow
         HidHideAllowButton.IsVisible = allowed == false;
         HidHideText.Text = allowed switch
         {
-            true => "ControllerEngine puede ver el mando aunque esté oculto. En HidHide, marca tu mando en «Devices» para ocultárselo al juego.",
-            false => "Falta permitir que ControllerEngine vea el mando oculto. Sin esto saldrá «Sin mando» al ocultarlo.",
-            null => "Abre HidHide, agrega ControllerEngine.exe en «Applications» y marca tu mando en «Devices».",
+            true => "CT3 puede ver el mando aunque esté oculto. En HidHide, marca tu mando en «Devices» para ocultárselo al juego.",
+            false => "Falta permitir que CT3 vea el mando oculto. Sin esto saldrá «Sin mando» al ocultarlo.",
+            null => "Abre HidHide, agrega CT3.exe en «Applications» y marca tu mando en «Devices».",
         };
     }
 
@@ -94,7 +94,7 @@ public partial class MainWindow
         ComponentProgress.IsVisible = true;
         await RefreshComponentsAsync();
 
-        string result = "Listo. Si el instalador pide reiniciar, hazlo; si no, cierra ControllerEngine desde «Programa» y vuelve a abrirlo.";
+        string result = "Listo. Si el instalador pide reiniciar, hazlo; si no, cierra CT3 desde «Programa» y vuelve a abrirlo.";
         foreach (Component c in _toInstall)
         {
             try

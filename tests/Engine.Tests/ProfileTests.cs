@@ -28,6 +28,21 @@ public sealed class ProfileTests : IDisposable
         }));
 
     [Fact]
+    public void Hereda_una_sola_vez_los_datos_de_ControllerEngine()
+    {
+        string old = Directory.CreateDirectory(Path.Combine(_folder, "ControllerEngine")).FullName;
+        File.WriteAllText(Path.Combine(old, "profiles.json"), "antes");
+        string current = ConfigStore.InheritOldFolder(_folder), file = Path.Combine(current, "profiles.json");
+        Assert.Equal("CT3", Path.GetFileName(current));
+        Assert.Equal("antes", File.ReadAllText(file));
+
+        File.WriteAllText(file, "nuevo");
+        ConfigStore.InheritOldFolder(_folder);
+        Assert.Equal("nuevo", File.ReadAllText(file));
+        Assert.Equal("antes", File.ReadAllText(Path.Combine(old, "profiles.json")));
+    }
+
+    [Fact]
     public void Migra_el_config_json_antiguo_sin_borrarlo()
     {
         string old = Path.Combine(_folder, "config.json");

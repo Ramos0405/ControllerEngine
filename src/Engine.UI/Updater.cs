@@ -11,7 +11,8 @@ public sealed record UpdateInfo(Version Version, string DownloadUrl, string? Has
 public static class Updater
 {
     private const string Owner = "Ramos0405";
-    private const string Repo = "ControllerEngine";
+    private const string Repo = "ControllerEngine"; // el repositorio conserva su nombre: las versiones antiguas solo se fían de él
+    private const string NewRepo = "CT3";           // por si algún día se renombra en GitHub
 
     private static readonly HttpClient Http = CreateClient();
 
@@ -46,7 +47,7 @@ public static class Updater
             string name = asset.GetProperty("name").GetString() ?? "";
             string url = asset.GetProperty("browser_download_url").GetString() ?? "";
 
-            if (name.StartsWith("ControllerEngine-Setup-", StringComparison.OrdinalIgnoreCase))
+            if (name.StartsWith("CT3-Setup-", StringComparison.OrdinalIgnoreCase))
             {
                 if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) setupUrl = url;
                 else if (name.EndsWith(".exe.sha256", StringComparison.OrdinalIgnoreCase)) hashUrl = url;
@@ -70,7 +71,7 @@ public static class Updater
         if (update.HashUrl is null)
             throw new InvalidOperationException("La versión publicada no incluye su archivo .sha256, así que no se instalará.");
 
-        string folder = Path.Combine(Path.GetTempPath(), "ControllerEngineUpdate");
+        string folder = Path.Combine(Path.GetTempPath(), "CT3Update");
         Directory.CreateDirectory(folder);
         string file = Path.Combine(folder, Path.GetFileName(new Uri(update.DownloadUrl).LocalPath));
 
@@ -124,7 +125,8 @@ public static class Updater
     }
 
     private static bool IsTrusted(string url) =>
-        url.StartsWith($"https://github.com/{Owner}/{Repo}/", StringComparison.OrdinalIgnoreCase);
+        url.StartsWith($"https://github.com/{Owner}/{Repo}/", StringComparison.OrdinalIgnoreCase) ||
+        url.StartsWith($"https://github.com/{Owner}/{NewRepo}/", StringComparison.OrdinalIgnoreCase);
 
     private static Version Normalize(Version v) =>
         new(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision));
@@ -132,7 +134,7 @@ public static class Updater
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("ControllerEngine-Updater");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("CT3-Updater");
         return client;
     }
 }

@@ -25,6 +25,8 @@ public partial class App : Application
             _desktop = desktop;
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown; // cerrar la ventana no cierra el motor
 
+            // Antes de arrancar el motor: si busca mandos sin permiso, no vuelve a verlos hasta reconectarlos.
+            Task.Run(Components.InheritHidHidePermissionAsync).Wait(TimeSpan.FromSeconds(3));
             _engine = new EngineService();
             _engine.Start();
 

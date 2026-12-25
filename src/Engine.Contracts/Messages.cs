@@ -64,7 +64,7 @@ public sealed record ProfileCommandMessage(
 
 public static class PipeProtocol
 {
-    public const string PipeName = "ControllerEngine";
+    public const string PipeName = "CT3";
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
