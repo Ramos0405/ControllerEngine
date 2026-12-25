@@ -15,7 +15,7 @@ public partial class ResponseEditor : UserControl
     {
         InitializeComponent();
 
-        foreach (Slider slider in new[] { LowerSlider, UpperSlider, CurveValueSlider })
+        foreach (Slider slider in new[] { LowerSlider, UpperSlider, AntiSlider, CurveValueSlider })
         {
             slider.PropertyChanged += (_, e) =>
             {
@@ -33,8 +33,9 @@ public partial class ResponseEditor : UserControl
         Load(0.08f, 1f, new CurveConfig { Kind = CurveKind.Power, Value = 1.4f });
     }
 
-    public void Setup(string title, string lowerLabel, string upperLabel)
+    public void Setup(string title, string lowerLabel, string upperLabel, bool isStick = false)
     {
+        AntiPanel.IsVisible = isStick;
         TitleText.Text = title;
         LowerLabel.Text = lowerLabel;
         UpperLabel.Text = upperLabel;
@@ -43,6 +44,9 @@ public partial class ResponseEditor : UserControl
     /// <summary>Marca con un punto la posición actual de entrada (0..1), o null para quitarlo.</summary>
     public void SetLiveInput(double? value) => Graph.Marker = value;
 
+    /// <summary>Solo se muestra en los sticks.</summary>
+    public float AntiDeadzone => (float)AntiSlider.Value;
+
     private CurveKind Kind => (CurveKind)Math.Max(0, CurveCombo.SelectedIndex);
 
     public (float Lower, float Upper, CurveConfig Curve) Read() => (
@@ -50,11 +54,12 @@ public partial class ResponseEditor : UserControl
         (float)UpperSlider.Value,
         new CurveConfig { Kind = Kind, Value = (float)CurveValueSlider.Value });
 
-    public void Load(float lower, float upper, CurveConfig curve)
+    public void Load(float lower, float upper, CurveConfig curve, float antiDeadzone = 0f)
     {
         _loading = true;
         LowerSlider.Value = lower;
         UpperSlider.Value = upper;
+        AntiSlider.Value = antiDeadzone;
         CurveCombo.SelectedIndex = (int)curve.Kind;
         _loading = false;
 
@@ -93,6 +98,7 @@ public partial class ResponseEditor : UserControl
     {
         LowerText.Text = $"{LowerSlider.Value * 100:F0} %";
         UpperText.Text = $"{UpperSlider.Value * 100:F0} %";
+        AntiText.Text = $"{AntiSlider.Value * 100:F0} %";
         CurveValueText.Text = Kind switch
         {
             CurveKind.Power => $"exponente {CurveValueSlider.Value:F2}",
@@ -105,19 +111,20 @@ public partial class ResponseEditor : UserControl
     // Misma matemática que el motor (zona y luego curva), solo para dibujar.
     private Func<double, double> BuildResponse()
     {
-        double lower = LowerSlider.Value, upper = UpperSlider.Value, v = CurveValueSlider.Value;
+        double lower = LowerSlider.Value, upper = UpperSlider.Value, anti = AntiSlider.Value, v = CurveValueSlider.Value;
         CurveKind kind = Kind;
 
         return m =>
         {
             if (m <= lower) return 0;
             double s = Math.Clamp((m - lower) / (upper - lower), 0, 1);
-            return kind switch
+            double shaped = kind switch
             {
                 CurveKind.Power => Math.Pow(s, v),
                 CurveKind.SCurve => s + v * (s * s * (3 - 2 * s) - s),
                 _ => s,
             };
+            return anti + (1 - anti) * shaped;
         };
     }
 }

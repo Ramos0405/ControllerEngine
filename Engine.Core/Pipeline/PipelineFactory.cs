@@ -23,17 +23,21 @@ public static class PipelineFactory
                 config.Smoothing.MinCutoff, config.Smoothing.Beta, config.Smoothing.DCutoff)));
         }
 
-        stages.Add(new StickCurveStage(Curve(config.LeftStick.Curve), Curve(config.RightStick.Curve)));
+        stages.Add(new StickCurveStage(Curve(config.LeftStick.Curve), Curve(config.RightStick.Curve),
+            config.LeftStick.AntiDeadzone, config.RightStick.AntiDeadzone));
         stages.Add(new TriggerStage(Trigger(config.LeftTrigger), Trigger(config.RightTrigger)));
+
+        // Antes del remapeo: el botón que lo activa es siempre el físico.
+        if (config.Gyro.Enabled) stages.Add(new GyroAimStage(config.Gyro));
 
         var maps = BuildMaps(config.ButtonMap);
         if (maps.Length > 0) stages.Add(new ButtonRemapStage(maps));
 
         if (config.Turbo.Count > 0)
-            {
-                stages.Add(new TurboStage(
+        {
+            stages.Add(new TurboStage(
                 config.Turbo.Select(t => (ButtonParsing.Single(t.Button, "el turbo"), t.RateHz)).ToArray()));
-            }
+        }
 
         if (config.Macros.Count > 0)
             stages.Add(new MacroStage(config.Macros));

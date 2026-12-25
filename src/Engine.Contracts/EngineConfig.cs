@@ -14,7 +14,20 @@ public sealed record StickConfig
 {
     public float Deadzone { get; init; } = 0.08f;
     public float OuterLimit { get; init; } = 1f;
+
+    /// <summary>Salida mínima en cuanto mueves el stick: compensa la zona muerta propia del juego (0 a 0.5).</summary>
+    public float AntiDeadzone { get; init; }
     public CurveConfig Curve { get; init; } = new() { Kind = CurveKind.Power, Value = 1.4f };
+}
+
+public enum TriggerEffectKind { Off, Resistance, Weapon, Vibration }
+
+/// <summary>Gatillos adaptativos del DualSense. En un DualShock 4 no tienen efecto.</summary>
+public sealed record TriggerEffectConfig
+{
+    public TriggerEffectKind Kind { get; init; } = TriggerEffectKind.Off;
+    public float Start { get; init; } = 0.3f;     // punto del recorrido donde empieza (0 a 1)
+    public float Strength { get; init; } = 0.6f;  // 0 a 1
 }
 
 public sealed record TriggerConfig
@@ -22,6 +35,7 @@ public sealed record TriggerConfig
     public float Min { get; init; } = 0.03f;
     public float Max { get; init; } = 0.97f;
     public CurveConfig Curve { get; init; } = new();
+    public TriggerEffectConfig Effect { get; init; } = new();
 }
 
 public sealed record SmoothingConfig
@@ -64,6 +78,29 @@ public sealed record MacroConfig
     public List<MacroStepConfig> Steps { get; init; } = [];
 }
 
+public enum GyroActivation { Always, WhileHeld, WhileReleased }
+
+/// <summary>Apuntar girando el mando: el giro se suma al stick derecho.</summary>
+public sealed record GyroConfig
+{
+    public bool Enabled { get; init; }
+    public GyroActivation Activation { get; init; } = GyroActivation.WhileHeld;
+    public string Button { get; init; } = "L2";       // botón físico, antes del remapeo
+    public float Sensitivity { get; init; } = 1f;     // 0.1 a 5
+    public float DeadzoneDps { get; init; } = 1f;     // giros más lentos que esto se ignoran (0 a 20 °/s)
+    public float AntiDeadzone { get; init; } = 0.1f;  // 0 a 0.5
+    public bool InvertX { get; init; }
+    public bool InvertY { get; init; }
+}
+
+public sealed record FeedbackConfig
+{
+    public bool RumbleEnabled { get; init; } = true;
+    public float RumbleStrength { get; init; } = 1f;       // 0 a 1
+    public string LightColor { get; init; } = "#1E50FF";   // #RRGGBB
+    public bool LowBatteryWarning { get; init; } = true;   // luz roja con 15 % o menos
+}
+
 public sealed record EngineConfig
 {
     public StickConfig LeftStick { get; init; } = new();
@@ -71,6 +108,8 @@ public sealed record EngineConfig
     public TriggerConfig LeftTrigger { get; init; } = new();
     public TriggerConfig RightTrigger { get; init; } = new();
     public SmoothingConfig Smoothing { get; init; } = new();
+    public GyroConfig Gyro { get; init; } = new();
+    public FeedbackConfig Feedback { get; init; } = new();
     public List<ButtonMapConfig> ButtonMap { get; init; } = [];
     public List<TurboConfig> Turbo { get; init; } = [];
     public List<MacroConfig> Macros { get; init; } = [];

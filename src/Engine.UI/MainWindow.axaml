@@ -39,7 +39,10 @@
 
           <ListBox x:Name="Nav" SelectedIndex="0" Background="Transparent">
             <ListBoxItem>En vivo</ListBoxItem>
+            <ListBoxItem>Perfiles y juegos</ListBoxItem>
             <ListBoxItem>Respuesta</ListBoxItem>
+            <ListBoxItem>Giroscopio</ListBoxItem>
+            <ListBoxItem>Vibración, luz y gatillos</ListBoxItem>
             <ListBoxItem>Botones</ListBoxItem>
             <ListBoxItem>Macros y turbo</ListBoxItem>
             <ListBoxItem>Telemetría</ListBoxItem>
@@ -55,7 +58,13 @@
     <Grid Grid.Column="1" Margin="28,24,28,16" RowDefinitions="Auto,*">
 
       <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,16">
-        <TextBlock x:Name="PageTitle" Classes="title" Text="En vivo" />
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Perfil" Classes="muted" VerticalAlignment="Center" />
+            <ComboBox x:Name="ProfileCombo" MinWidth="190" />
+          </StackPanel>
+          <TextBlock x:Name="PageTitle" Classes="title" Text="En vivo" />
+        </DockPanel>
         <TextBlock x:Name="MessageText" Foreground="#FBBF24" TextWrapping="Wrap" MinHeight="18" />
 
         <Border x:Name="UpdateBanner" Classes="card" IsVisible="False" Margin="0,8,0,0" BorderBrush="#3B82F6">
@@ -118,6 +127,129 @@
           </StackPanel>
         </ScrollViewer>
 
+        <!-- ===== PERFILES ===== -->
+        <ScrollViewer x:Name="PageProfiles" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock x:Name="ProfileTitle" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Cada perfil guarda todos los ajustes: sticks, giroscopio, botones, macros, luz y gatillos. Un perfil nuevo empieza como copia del actual." />
+                <WrapPanel>
+                  <TextBox x:Name="ProfileNameBox" Watermark="Nombre del perfil" Width="240" MaxLength="40" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileCreateButton" Content="Crear perfil" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileRenameButton" Content="Renombrar el actual" Margin="0,0,8,8" />
+                </WrapPanel>
+                <WrapPanel>
+                  <Button x:Name="ProfileExportButton" Content="Exportar a un archivo" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileImportButton" Content="Importar de un archivo" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileDeleteButton" Content="Eliminar el actual" Margin="0,0,8,8" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Cambio automático por juego" Classes="h2" />
+                <CheckBox x:Name="AutoSwitchCheck" Content="Cambiar de perfil al abrir un juego y volver al salir" />
+                <TextBlock x:Name="GamesTitle" Classes="muted" TextWrapping="Wrap" />
+                <WrapPanel x:Name="GamesPanel" />
+                <WrapPanel>
+                  <ComboBox x:Name="GameCombo" Width="340" PlaceholderText="Elige un programa abierto" Margin="0,0,8,8" />
+                  <Button x:Name="GameAddButton" Content="Agregar a este perfil" Margin="0,0,8,8" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== GIROSCOPIO ===== -->
+        <ScrollViewer x:Name="PageGyro" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <CheckBox x:Name="GyroCheck" Content="Apuntar girando el mando" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="El giro se suma al stick derecho: usa el stick para los giros grandes y la muñeca para afinar." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Cuándo actúa" Width="190" VerticalAlignment="Center" />
+                  <ComboBox x:Name="GyroModeCombo" Width="220">
+                    <ComboBoxItem>Siempre</ComboBoxItem>
+                    <ComboBoxItem>Mientras aprieto</ComboBoxItem>
+                    <ComboBoxItem>Mientras NO aprieto</ComboBoxItem>
+                  </ComboBox>
+                  <ComboBox x:Name="GyroButtonCombo" Width="200" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Sensibilidad" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="GyroSensSlider" Minimum="0.1" Maximum="5" Value="1" Width="220" />
+                  <TextBlock x:Name="GyroSensText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Ignorar giros menores a" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="GyroDeadSlider" Minimum="0" Maximum="10" Value="1" Width="220" />
+                  <TextBlock x:Name="GyroDeadText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Anti-zona muerta" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="GyroAntiSlider" Minimum="0" Maximum="0.4" Value="0.1" Width="220" />
+                  <TextBlock x:Name="GyroAntiText" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <CheckBox x:Name="GyroInvertXCheck" Content="Invertir horizontal" />
+                  <CheckBox x:Name="GyroInvertYCheck" Content="Invertir vertical" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Cómo ajustarlo" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Deja el mando quieto sobre la mesa un segundo: el programa aprende la deriva del sensor y la mira deja de irse sola. Si el juego no reacciona a giros lentos, sube la anti-zona muerta hasta que lo haga." />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== VIBRACIÓN, LUZ Y GATILLOS ===== -->
+        <ScrollViewer x:Name="PageFeedback" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Vibración" Classes="h2" />
+                <CheckBox x:Name="RumbleCheck" Content="Pasar la vibración del juego al mando" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Fuerza" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="RumbleSlider" Minimum="0" Maximum="1" Value="1" Width="220" />
+                  <TextBlock x:Name="RumbleText" Width="50" VerticalAlignment="Center" />
+                  <Button x:Name="RumbleTestButton" Content="Probar" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Barra de luz" Classes="h2" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border x:Name="LightPreview" Width="32" Height="32" CornerRadius="8" />
+                  <TextBox x:Name="LightBox" Width="110" MaxLength="7" Watermark="#RRGGBB" />
+                </StackPanel>
+                <WrapPanel x:Name="SwatchPanel" />
+                <CheckBox x:Name="LowBatteryCheck" Content="Luz roja con 15 % de batería o menos" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Gatillos adaptativos (solo DualSense)" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Funcionan en cualquier juego, aunque no los soporte." />
+                <StackPanel x:Name="EffectPanel" Spacing="16" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
         <!-- ===== RESPUESTA ===== -->
         <ScrollViewer x:Name="PageResponse" IsVisible="False">
           <StackPanel Spacing="12">
@@ -173,7 +305,7 @@
         <ScrollViewer x:Name="PageMacros" IsVisible="False">
           <StackPanel Spacing="12">
             <TextBlock Classes="muted" TextWrapping="Wrap"
-                       Text="Los nombres de los botones son los que recibe el juego (después del remapeo). L2 y R2 no se pueden usar en turbo ni como pasos de una macro, porque en el Xbox virtual son analógicos." />
+                       Text="Los nombres de los botones son los que recibe el juego (después del remapeo). L2 y R2 se aprietan a fondo cuando los usa una macro o el turbo." />
 
             <TextBlock Text="Turbo" Classes="h2" />
             <TextBlock Classes="muted" TextWrapping="Wrap"
@@ -186,7 +318,7 @@
               <StackPanel Spacing="4">
                 <TextBlock Text="Cómo se escriben los pasos" FontWeight="SemiBold" />
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Cada paso es: botón(es) y milisegundos, separados por «;». Ejemplo: Cross 50; - 100; Cross+Circle 80. El «-» es una pausa y el «+» junta varios botones. Botones: Cross, Circle, Square, Triangle, L1, R1, Share, Options, L3, R3, PS, DPadUp, DPadDown, DPadLeft, DPadRight." />
+                           Text="Cada paso es: botón(es) y milisegundos, separados por «;». Ejemplo: Cross 50; - 100; Cross+Circle 80. El «-» es una pausa y el «+» junta varios botones. Botones: Cross, Circle, Square, Triangle, L1, R1, L2, R2, Share, Options, L3, R3, PS, DPadUp, DPadDown, DPadLeft, DPadRight." />
                 <TextBlock Classes="muted" TextWrapping="Wrap"
                            Text="Conviene que los apretones duren 30 ms o más: muchos juegos leen el mando unas 60 veces por segundo y pueden perderse pulsos más cortos." />
               </StackPanel>

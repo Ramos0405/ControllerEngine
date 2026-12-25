@@ -5,5 +5,8 @@
     <Project Path="src/Engine.IPC/Engine.IPC.csproj" />
     <Project Path="src/Engine.UI/Engine.UI.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Engine.Tests/Engine.Tests.csproj" />
+  </Folder>
   <Project Path="Engine.Core/Engine.Core.csproj" />
 </Solution>

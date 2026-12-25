@@ -9,8 +9,7 @@ public readonly record struct TelemetrySnapshot(
 
 public sealed class PipelineTelemetry
 {
-    internal void BeginSession() => _lastInput = 0;
-        private const int WindowFrames = 64;
+    private const int WindowFrames = 64;
 
     // Acumuladores: solo los toca el hilo de lectura.
     private int _count, _gapCount;
@@ -19,6 +18,8 @@ public sealed class PipelineTelemetry
     // Resultados publicados para quien los quiera leer desde otro hilo.
     private long _frames;
     private double _avgProcUs, _maxProcUs, _avgGapMs, _maxGapMs;
+
+    internal void BeginSession() => _lastInput = 0;
 
     internal void Record(long inputTimestamp, long startTimestamp, long endTimestamp)
     {
@@ -48,7 +49,6 @@ public sealed class PipelineTelemetry
 
         _count = _gapCount = 0;
         _procSum = _procMax = _gapSum = _gapMax = 0;
-        
     }
 
     public TelemetrySnapshot Snapshot() => new(

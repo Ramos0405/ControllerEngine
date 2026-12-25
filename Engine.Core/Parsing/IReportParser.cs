@@ -11,10 +11,10 @@ public interface IReportParser
 
 public static class ReportParserFactory
 {
-    public static IReportParser Create(ControllerKind kind) => kind switch
+    public static IReportParser Create(ControllerKind kind, ConnectionKind connection) => kind switch
     {
-        ControllerKind.DualShock4 => new DualShock4UsbParser(),
-        ControllerKind.DualSense => new DualSenseUsbParser(),
+        ControllerKind.DualShock4 => new DualShock4Parser(connection),
+        ControllerKind.DualSense => new DualSenseParser(connection),
         _ => throw new NotSupportedException($"No hay parser para {kind}."),
     };
 }

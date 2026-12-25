@@ -118,7 +118,7 @@ public sealed class MacroStage : IPipelineStage
             if (r.Running) result = (result & ~r.Controlled) | r.StepButtons[r.Index];
         }
 
-        return input with { Buttons = result };
+        return TriggerSync.WithButtons(in input, result);
     }
 
     private static void Start(Runner r, long now)

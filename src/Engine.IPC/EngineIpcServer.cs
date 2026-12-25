@@ -2,6 +2,7 @@ using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using Engine.Contracts;
+using Engine.Core.Configuration;
 using Engine.Core.Pipeline;
 using Engine.Core.Runtime;
 using Engine.Core.State;
@@ -11,13 +12,16 @@ namespace Engine.IPC;
 public sealed class EngineIpcServer
 {
     private readonly ControllerRuntime _runtime;
+    private readonly ProfileManager _profiles;
     private readonly object _frameGate = new();
     private ControllerState _lastInput, _lastOutput;
     private volatile StatusMessage _status;
-    private int _statusVersion;
+    private int _statusVersion, _profilesVersion;
 
-    public EngineIpcServer(ControllerRuntime runtime, StatusMessage status)
+    public EngineIpcServer(ControllerRuntime runtime, ProfileManager profiles, StatusMessage status)
     {
+        _profiles = profiles;
+        _profiles.Changed += () => Interlocked.Increment(ref _profilesVersion);
         _runtime = runtime;
         _status = status;
         _runtime.FrameProcessed += OnFrame;
@@ -65,7 +69,9 @@ public sealed class EngineIpcServer
         }
 
         int sentVersion = Volatile.Read(ref _statusVersion);
+        int sentProfiles = Volatile.Read(ref _profilesVersion);
         await SendAsync(_status);
+        await SendAsync(_profiles.Describe());
         await SendAsync(new ConfigMessage(_runtime.Config));
 
         Task streamTask = Task.Run(async () =>
@@ -81,6 +87,14 @@ public sealed class EngineIpcServer
                     {
                         sentVersion = version;
                         await SendAsync(_status);
+                    }
+
+                    version = Volatile.Read(ref _profilesVersion);
+                    if (version != sentProfiles)
+                    {
+                        sentProfiles = version;
+                        await SendAsync(_profiles.Describe());
+                        await SendAsync(new ConfigMessage(_runtime.Config));
                     }
 
                     await SendAsync(MakeFrame());                          // ~60 veces por segundo
@@ -102,11 +116,20 @@ public sealed class EngineIpcServer
                     continue;
                 }
 
-                if (message is SetConfigMessage { Config: { } newConfig })
+                if (message is ProfileCommandMessage command)
+                {
+                    try { _profiles.Execute(command); } // la confirmación sale del bucle de envío
+                    catch (ArgumentException ex) { await SendAsync(new ErrorMessage(ex.Message)); }
+                }
+                else if (message is TestRumbleMessage)
+                {
+                    _ = TestRumbleAsync();
+                }
+                else if (message is SetConfigMessage { Config: { } newConfig } set)
                 {
                     try
                     {
-                        _runtime.ApplyConfig(newConfig);
+                        _profiles.SaveConfig(newConfig, set.Profile);
                         await SendAsync(new ConfigMessage(_runtime.Config)); // confirmación
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException and not IOException)
@@ -125,6 +148,13 @@ public sealed class EngineIpcServer
             clientCts.Cancel();
             await streamTask;
         }
+    }
+
+    private async Task TestRumbleAsync()
+    {
+        _runtime.SetRumble(200, 200);
+        await Task.Delay(500);
+        _runtime.SetRumble(0, 0);
     }
 
     private void OnFrame(in ControllerState input, in ControllerState output)
@@ -149,6 +179,7 @@ public sealed class EngineIpcServer
             t.Frames,
             t.AvgProcessingMicros, t.MaxProcessingMicros,
             t.AvgIntervalMs, t.MaxIntervalMs,
-            _runtime.ReportsRejected);
+            _runtime.ReportsRejected,
+            _runtime.Battery?.Percent, _runtime.Battery?.Charging ?? false);
     }
 }

@@ -49,6 +49,6 @@ public sealed class TurboStage : IPipelineStage
                 buttons &= ~e.Button;                    // mitad "suelto" del ciclo
         }
 
-        return input with { Buttons = buttons };
+        return TriggerSync.WithButtons(in input, buttons);
     }
 }

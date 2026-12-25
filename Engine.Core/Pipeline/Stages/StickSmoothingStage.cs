@@ -38,6 +38,8 @@ internal struct OneEuroFilter
         return _xHat;
     }
 
+    public void Reset() => _initialized = false;
+
     private static float Alpha(float dt, float cutoff)
     {
         float tau = 1f / (2f * MathF.PI * cutoff);
@@ -60,6 +62,11 @@ public sealed class StickSmoothingStage : IPipelineStage
     public ControllerState Process(in ControllerState input)
     {
         long t = input.Timestamp;
+
+        // Al soltar el stick, vuelve a cero en el acto en vez de "arrastrarse" hasta el centro.
+        if (input.LeftX == 0f && input.LeftY == 0f) { _lx.Reset(); _ly.Reset(); }
+        if (input.RightX == 0f && input.RightY == 0f) { _rx.Reset(); _ry.Reset(); }
+
         return input with
         {
             LeftX = _lx.Filter(input.LeftX, t, in _settings),

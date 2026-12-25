@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using Engine.Core.State;
 
@@ -5,6 +6,32 @@ namespace Engine.Core.Parsing;
 
 internal static class SonyReportDecoding
 {
+    /// <summary>Tamaño de los informes completos por Bluetooth; los últimos 4 bytes son el CRC.</summary>
+    public const int BluetoothReportLength = 78;
+
+    private const float GyroUnitsPerDps = 16.384f; // sensor de ±2000 °/s en 16 bits
+
+    public static bool HasValidCrc(ReadOnlySpan<byte> r) =>
+        BinaryPrimitives.ReadUInt32LittleEndian(r[(BluetoothReportLength - 4)..])
+        == Crc32.Compute(Crc32.InputSeed, r[..(BluetoothReportLength - 4)]);
+
+    public static MotionState Gyro(ReadOnlySpan<byte> d) => new(
+        BinaryPrimitives.ReadInt16LittleEndian(d) / GyroUnitsPerDps,
+        BinaryPrimitives.ReadInt16LittleEndian(d[2..]) / GyroUnitsPerDps,
+        BinaryPrimitives.ReadInt16LittleEndian(d[4..]) / GyroUnitsPerDps);
+
+    /// <summary>Informe 0x01 por Bluetooth: DS4 y DualSense usan el mismo orden, sin sensores ni batería.</summary>
+    public static ControllerState ReducedBluetooth(ReadOnlySpan<byte> r, long timestamp) => BasicState(r[1..], timestamp);
+
+    public static ControllerState BasicState(ReadOnlySpan<byte> d, long timestamp) => new(
+        Stick(d[0]), StickInverted(d[1]),
+        Stick(d[2]), StickInverted(d[3]),
+        Trigger(d[7]), Trigger(d[8]),
+        FaceAndDPad(d[4]) | Shoulders(d[5])
+            | Flag(d[6], 0x01, ControllerButtons.PS)
+            | Flag(d[6], 0x02, ControllerButtons.Touchpad),
+        timestamp);
+
     // Byte 0..255 -> -1..1, con el 128 exactamente en 0.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float Stick(byte v) => v >= 128 ? (v - 128) / 127f : (v - 128) / 128f;

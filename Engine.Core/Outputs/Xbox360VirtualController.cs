@@ -12,11 +12,14 @@ public sealed class Xbox360VirtualController : IVirtualController
     private bool _connected;
     private bool _disposed;
 
+    public event Action<byte, byte>? RumbleRequested;
+
     public Xbox360VirtualController()
     {
         _client = new ViGEmClient(); // falla aquí si ViGEmBus no está instalado
         _pad = _client.CreateXbox360Controller();
         _pad.AutoSubmitReport = false; // llenamos todo y mandamos UN solo informe por cuadro
+        _pad.FeedbackReceived += (_, e) => RumbleRequested?.Invoke(e.LargeMotor, e.SmallMotor);
     }
 
     public void Connect()

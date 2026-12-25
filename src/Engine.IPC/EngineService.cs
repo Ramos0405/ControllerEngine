@@ -3,7 +3,6 @@ using Engine.Core.Configuration;
 using Engine.Core.Devices;
 using Engine.Core.Input;
 using Engine.Core.Output;
-using Engine.Core.Parsing;
 using Engine.Core.Runtime;
 using Engine.Core.State;
 
@@ -18,10 +17,18 @@ public sealed class EngineService
     private EngineIpcServer? _ipc;
     private Task _ipcTask = Task.CompletedTask;
     private Task _supervisorTask = Task.CompletedTask;
+    private Task _watcherTask = Task.CompletedTask;
+
+    private const string Disconnected = "Mando desconectado. Esperando…";
+
+    public ControllerRuntime? Runtime => _runtime;
+
+    /// <summary>Se dispara desde un hilo de fondo.</summary>
+    public event Action<StatusMessage>? StatusChanged;
 
     public void Start()
     {
-        EngineConfig config = ConfigStore.Load();
+        ProfilesConfig profiles = ConfigStore.Load();
 
         try
         {
@@ -34,18 +41,19 @@ public sealed class EngineService
             _pad = null;
         }
 
-        _runtime = new ControllerRuntime(config, _pad);
-        _runtime.ConfigChanged += cfg => ConfigStore.Save(cfg);
+        _runtime = new ControllerRuntime(profiles.Profiles.First(p => p.Name == profiles.Active).Config, _pad);
+        var manager = new ProfileManager(_runtime, profiles, data => ConfigStore.Save(data));
 
-        _ipc = new EngineIpcServer(_runtime, Status(null, "Buscando mando…"));
+        _ipc = new EngineIpcServer(_runtime, manager, Status(null, "Buscando mando…"));
         _ipcTask = _ipc.RunAsync(_cts.Token);
         _supervisorTask = Task.Run(() => SuperviseAsync(_cts.Token));
+        _watcherTask = Task.Run(() => ForegroundWatcher.RunAsync(manager.OnForegroundChanged, _cts.Token));
     }
 
     public async Task StopAsync()
     {
         _cts.Cancel();
-        try { await Task.WhenAll(_supervisorTask, _ipcTask); }
+        try { await Task.WhenAll(_supervisorTask, _ipcTask, _watcherTask); }
         catch (Exception) { /* al cerrar, ya no importa */ }
         _pad?.Dispose();
     }
@@ -54,37 +62,52 @@ public sealed class EngineService
     {
         while (!ct.IsCancellationRequested)
         {
+            string detail = "Conecta un DualShock 4 o un DualSense por USB o Bluetooth.";
             try
             {
-                DiscoveredController? chosen = ControllerDiscovery.FindSonyControllers().FirstOrDefault();
-                if (chosen is null)
+                // Puede haber varios (por ejemplo, emparejados pero apagados): usamos el primero que responda.
+                foreach (DiscoveredController candidate in ControllerDiscovery.FindSonyControllers())
                 {
-                    _ipc!.SetStatus(Status(null, "Conecta un DualShock 4 o un DualSense por USB."));
+                    if (await TryRunAsync(candidate, ct) is not { } problem) continue;
+                    detail = problem;
+                    if (problem == Disconnected) break; // volver a buscar desde el principio
                 }
-                else
-                {
-                    _ipc!.SetStatus(Status(chosen, null));
-                    var reader = new HidInputReader(chosen.Device, ReportParserFactory.Create(chosen.Kind));
-                    await _runtime!.RunSessionAsync(reader, ct); // vuelve cuando el mando se desconecta
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { detail = ex.Message; }
 
-                    if (ct.IsCancellationRequested) break;
-                    SubmitNeutral();
-                    _ipc.SetStatus(Status(null, "Mando desconectado. Esperando…"));
-                }
-            }
-            catch (OperationCanceledException) { break; }
-            catch (Exception ex)
-            {
-                // Por ejemplo: otra app (DS4Windows, Steam) o HidHide tiene tomado el mando.
-                SubmitNeutral();
-                _ipc!.SetStatus(Status(null, ex.Message));
-            }
+            if (ct.IsCancellationRequested) break;
+            SetStatus(Status(null, detail));
 
             try { await Task.Delay(1000, ct); }
             catch (OperationCanceledException) { break; }
         }
 
         SubmitNeutral();
+    }
+
+    /// <summary>Usa un mando hasta que se vaya. Devuelve qué pasó, o null si nunca respondió.</summary>
+    private async Task<string?> TryRunAsync(DiscoveredController controller, CancellationToken ct)
+    {
+        try
+        {
+            var reader = new HidInputReader(controller);
+            reader.Connected += () => SetStatus(Status(controller, null));
+            return await _runtime!.RunSessionAsync(reader, ct) ? Disconnected : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return ex.Message; // por ejemplo: otra app (DS4Windows, Steam) o HidHide tiene tomado el mando
+        }
+        finally
+        {
+            SubmitNeutral();
+        }
+    }
+
+    private void SetStatus(StatusMessage status)
+    {
+        _ipc!.SetStatus(status);
+        StatusChanged?.Invoke(status);
     }
 
     /// <summary>Suelta todo en el mando virtual para que no quede un botón "pegado".</summary>
@@ -96,5 +119,5 @@ public sealed class EngineService
     }
 
     private StatusMessage Status(DiscoveredController? controller, string? detail) =>
-        new(controller?.Name ?? "", controller?.Kind.ToString() ?? "", _pad is not null, controller is not null, detail);
+        new(controller?.Name ?? "", controller is null ? "" : $"{controller.Kind}, {(controller.Connection == ConnectionKind.Usb ? "USB" : "Bluetooth")}", _pad is not null, controller is not null, detail);
 }

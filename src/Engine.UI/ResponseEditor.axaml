@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Engine.UI"
              x:Class="Engine.UI.ResponseEditor">
-  <StackPanel Spacing="8" Width="300">
+  <StackPanel Spacing="8" Width="320">
     <TextBlock x:Name="TitleText" Classes="h2" />
 
     <local:CurveGraph x:Name="Graph" Width="240" Height="240" HorizontalAlignment="Left" />
@@ -19,6 +19,15 @@
     <StackPanel Orientation="Horizontal" Spacing="8">
       <Slider x:Name="UpperSlider" Minimum="0.6" Maximum="1" Value="1" Width="200" />
       <TextBlock x:Name="UpperText" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <StackPanel x:Name="AntiPanel" Spacing="8" IsVisible="False">
+      <TextBlock Text="Anti-zona muerta" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Slider x:Name="AntiSlider" Minimum="0" Maximum="0.4" Value="0" Width="200"
+                ToolTip.Tip="Compensa la zona muerta propia del juego. Súbela hasta que la mira reaccione al mínimo toque, sin moverse sola." />
+        <TextBlock x:Name="AntiText" VerticalAlignment="Center" />
+      </StackPanel>
     </StackPanel>
 
     <TextBlock Text="Curva" />

@@ -26,20 +26,23 @@ public partial class MainWindow : Window
     private bool _loading;
     private bool _loadOnNextConfig = true;  // la primera config tras conectar llena la pantalla
     private long _lastFrames = -1;
+    private string _statusText = "";
     private bool _controllerConnected;      // ¿hay un mando físico conectado ahora mismo?
 
     public MainWindow()
     {
         InitializeComponent();
 
-        LeftEditor.Setup("Stick izquierdo", "Zona muerta", "Límite exterior");
-        RightEditor.Setup("Stick derecho", "Zona muerta", "Límite exterior");
+        LeftEditor.Setup("Stick izquierdo", "Zona muerta", "Límite exterior", isStick: true);
+        RightEditor.Setup("Stick derecho", "Zona muerta", "Límite exterior", isStick: true);
         L2Editor.Setup("Gatillo L2", "Inicio del recorrido", "Final del recorrido");
         R2Editor.Setup("Gatillo R2", "Inicio del recorrido", "Final del recorrido");
 
         BuildChips();
         BuildButtonCards();
         InitMacroPage();
+        InitFeedbackPages();
+        InitProfilePage();
         InitUpdates();
         UpdateSmoothingTexts();
         RefreshPadRings();
@@ -62,7 +65,7 @@ public partial class MainWindow : Window
         ResetButton.Click += (_, _) =>
         {
             _loadOnNextConfig = true; // al confirmar el motor, la pantalla se recarga con los valores de fábrica
-            _ = _client.SendAsync(new SetConfigMessage(new EngineConfig()));
+            _ = _client.SendAsync(new SetConfigMessage(new EngineConfig(), _currentProfile));
         };
 
         SwapButton.Click += (_, _) =>
@@ -100,19 +103,20 @@ public partial class MainWindow : Window
 
     private void ShowPage(int index)
     {
-        PageLive.IsVisible = index == 0;
-        PageResponse.IsVisible = index == 1;
-        PageButtons.IsVisible = index == 2;
-        PageMacros.IsVisible = index == 3;
-        PageTelemetry.IsVisible = index == 4;
-        PageTitle.Text = index switch
-        {
-            0 => "En vivo",
-            1 => "Respuesta de sticks y gatillos",
-            2 => "Remapeo de botones",
-            3 => "Macros y turbo",
-            _ => "Telemetría",
-        };
+        (Control Page, string Title)[] pages =
+        [
+            (PageLive, "En vivo"),
+            (PageProfiles, "Perfiles y juegos"),
+            (PageResponse, "Respuesta de sticks y gatillos"),
+            (PageGyro, "Giroscopio"),
+            (PageFeedback, "Vibración, luz y gatillos"),
+            (PageButtons, "Remapeo de botones"),
+            (PageMacros, "Macros y turbo"),
+            (PageTelemetry, "Telemetría"),
+        ];
+        for (int i = 0; i < pages.Length; i++) pages[i].Page.IsVisible = i == index;
+        if (index >= 0 && index < pages.Length) PageTitle.Text = pages[index].Title;
+        if (PageProfiles.IsVisible) RefreshOpenPrograms();
     }
 
     // ---------- Mensajes del motor ----------
@@ -151,6 +155,10 @@ public partial class MainWindow : Window
                 ShowStatus(s);
                 break;
 
+            case ProfilesMessage p:
+                OnProfiles(p);
+                break;
+
             case ConfigMessage c:
                 _config = c.Config;
                 if (_loadOnNextConfig)
@@ -181,6 +189,7 @@ public partial class MainWindow : Window
         if (s.ControllerConnected)
         {
             SetStatus(true, "Mando conectado", $"{s.ControllerName} ({s.ControllerKind})\n{pad}");
+            _statusText = StatusDetail.Text!;
         }
         else
         {
@@ -274,6 +283,9 @@ public partial class MainWindow : Window
 
     private void ShowTelemetry(TelemetryMessage t)
     {
+        if (_controllerConnected && t.BatteryPercent is { } battery)
+            StatusDetail.Text = $"{_statusText}\nBatería: {battery} %{(t.Charging ? " (cargando)" : "")}";
+
         double hz = t.AvgIntervalMs > 0 ? 1000.0 / t.AvgIntervalMs : 0;
         HzText.Text = hz > 0 ? $"{hz:F0} Hz" : "—";
         IntervalText.Text = $"{t.AvgIntervalMs:F2} ms  (máx {t.MaxIntervalMs:F2})";
@@ -312,8 +324,8 @@ public partial class MainWindow : Window
     private void LoadConfigIntoUi(EngineConfig c)
     {
         _loading = true;
-        LeftEditor.Load(c.LeftStick.Deadzone, c.LeftStick.OuterLimit, c.LeftStick.Curve);
-        RightEditor.Load(c.RightStick.Deadzone, c.RightStick.OuterLimit, c.RightStick.Curve);
+        LeftEditor.Load(c.LeftStick.Deadzone, c.LeftStick.OuterLimit, c.LeftStick.Curve, c.LeftStick.AntiDeadzone);
+        RightEditor.Load(c.RightStick.Deadzone, c.RightStick.OuterLimit, c.RightStick.Curve, c.RightStick.AntiDeadzone);
         L2Editor.Load(c.LeftTrigger.Min, c.LeftTrigger.Max, c.LeftTrigger.Curve);
         R2Editor.Load(c.RightTrigger.Min, c.RightTrigger.Max, c.RightTrigger.Curve);
 
@@ -322,9 +334,11 @@ public partial class MainWindow : Window
         BetaSlider.Value = c.Smoothing.Beta;
         LoadButtonMap(c.ButtonMap);
         LoadMacroRows(c);
+        LoadFeedback(c);
         _loading = false;
 
         UpdateSmoothingTexts();
+        UpdateFeedbackTexts();
         RefreshPadRings();
     }
 
@@ -337,10 +351,10 @@ public partial class MainWindow : Window
 
         return _config with
         {
-            LeftStick = new StickConfig { Deadzone = left.Lower, OuterLimit = left.Upper, Curve = left.Curve },
-            RightStick = new StickConfig { Deadzone = right.Lower, OuterLimit = right.Upper, Curve = right.Curve },
-            LeftTrigger = new TriggerConfig { Min = l2.Lower, Max = l2.Upper, Curve = l2.Curve },
-            RightTrigger = new TriggerConfig { Min = r2.Lower, Max = r2.Upper, Curve = r2.Curve },
+            LeftStick = new StickConfig { Deadzone = left.Lower, OuterLimit = left.Upper, Curve = left.Curve, AntiDeadzone = LeftEditor.AntiDeadzone },
+            RightStick = new StickConfig { Deadzone = right.Lower, OuterLimit = right.Upper, Curve = right.Curve, AntiDeadzone = RightEditor.AntiDeadzone },
+            LeftTrigger = new TriggerConfig { Min = l2.Lower, Max = l2.Upper, Curve = l2.Curve, Effect = _leftEffect.Read() },
+            RightTrigger = new TriggerConfig { Min = r2.Lower, Max = r2.Upper, Curve = r2.Curve, Effect = _rightEffect.Read() },
             Smoothing = new SmoothingConfig
             {
                 Enabled = SmoothingCheck.IsChecked == true,
@@ -349,6 +363,8 @@ public partial class MainWindow : Window
                 DCutoff = _config.Smoothing.DCutoff,
             },
             ButtonMap = ReadButtonMap(),
+            Gyro = ReadGyro(),
+            Feedback = ReadFeedback(),
         };
     }
 
@@ -356,12 +372,13 @@ public partial class MainWindow : Window
     {
         if (_loading) return;
         UpdateSmoothingTexts();
+        UpdateFeedbackTexts();
         RefreshPadRings();
         _sendTimer.Stop();
         _sendTimer.Start();
     }
 
-        private void SendConfig()
+    private void SendConfig()
     {
         if (!TryReadMacros(out List<MacroConfig> macros))
         {
@@ -370,8 +387,9 @@ public partial class MainWindow : Window
         }
 
         EngineConfig config = BuildConfig() with { Turbo = ReadTurbo(), Macros = macros };
-        _ = _client.SendAsync(new SetConfigMessage(config));
+        _ = _client.SendAsync(new SetConfigMessage(config, _currentProfile));
     }
+
     private void UpdateSmoothingTexts()
     {
         MinCutoffText.Text = $"{MinCutoffSlider.Value:F1}";

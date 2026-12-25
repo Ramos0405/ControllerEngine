@@ -14,12 +14,13 @@ internal static class RadialMath
         return (x * k, y * k);
     }
 
-    public static (float X, float Y) Curve(float x, float y, IResponseCurve curve)
+    public static (float X, float Y) Curve(float x, float y, IResponseCurve curve, float antiDeadzone = 0f)
     {
         float m = MathF.Sqrt(x * x + y * y);
         if (m <= 0f) return (0f, 0f);
 
-        float k = curve.Apply(Math.Min(m, 1f)) / m;
+        float shaped = antiDeadzone + (1f - antiDeadzone) * curve.Apply(Math.Min(m, 1f));
+        float k = shaped / m;
         return (x * k, y * k);
     }
 }
