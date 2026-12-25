@@ -16,6 +16,7 @@ El programa lee el mando, aplica tus ajustes y lo presenta al juego como un mand
 - Panel con tu mando dibujado y en vivo: pulsa una parte para ajustarla.
 - Calibración medida: detecta el centro real de tu stick y calcula la menor zona muerta sin deriva.
 - Campo de tiro que mide adquisición, dispersión y consistencia para comparar perfiles.
+- Medición de la frecuencia real del mando, con lecturas repetidas y perdidas. Ver [cómo probar 1000 Hz](docs/1000hz.md).
 - Perfil shooter listo para usar. Ver la [guía de calibración](docs/calibracion-shooter.md).
 - Suavizado anti-jitter (filtro One Euro).
 
@@ -54,10 +55,11 @@ Por ahora se usa un mando a la vez. Si hay varios conectados, tienen prioridad l
 
 ## Instalación
 
-1. Instala [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases), que crea el mando virtual.
-2. Instala [HidHide](https://github.com/nefarius/HidHide/releases) (recomendado): evita que el juego vea dos mandos a la vez.
-3. Descarga el instalador desde [Releases](https://github.com/Ramos0405/ControllerEngine/releases) y ejecútalo.
-4. Conecta el mando por USB o empareja el mando por Bluetooth. Para emparejarlo, mantén **PS + Share** (DualShock 4)
+1. Descarga el instalador desde [Releases](https://github.com/Ramos0405/ControllerEngine/releases) y ejecútalo.
+2. Abre la pestaña **Componentes**. Si falta algo, la aplicación lo descarga de su página oficial, solo si aceptas:
+   - [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases): crea el mando virtual. Es imprescindible.
+   - [HidHide](https://github.com/nefarius/HidHide/releases): evita que el juego vea dos mandos a la vez. Recomendado.
+3. Conecta el mando por USB o empareja el mando por Bluetooth. Para emparejarlo, mantén **PS + Share** (DualShock 4)
    o **PS + Create** (DualSense) hasta que la luz parpadee, y agrégalo en la configuración de Bluetooth de Windows.
 
 Necesitas Windows 10 u 11 de 64 bits.
@@ -66,7 +68,7 @@ Necesitas Windows 10 u 11 de 64 bits.
 
 En *HidHide Configuration Client*:
 
-1. En **Applications**, agrega `ControllerEngine.exe`. Sin este paso, el programa tampoco verá el mando.
+1. En **Applications**, agrega `ControllerEngine.exe` (o pulsa *Permitir ControllerEngine* en la pestaña *Componentes*). Sin este paso, el programa tampoco verá el mando.
 2. En **Devices**, marca tu mando y activa el ocultamiento.
 3. Vuelve a conectar el mando.
 
@@ -84,7 +86,7 @@ Algunos juegos en línea prohíben las macros y el turbo. Revisa sus reglas ante
 | Problema | Qué revisar |
 |---|---|
 | «Sin mando» | Que esté encendido, que DS4Windows o Steam no lo estén usando y que `ControllerEngine.exe` esté agregado en HidHide. |
-| «Mando virtual: no disponible» | Instala ViGEmBus y reinicia el programa. |
+| «Mando virtual: no disponible» | Instala ViGEmBus desde *Componentes* y reinicia el programa. |
 | El juego recibe cada botón dos veces | Oculta el mando físico con HidHide y desactiva Steam Input para ese juego. |
 | La mira se mueve sola | Deja el mando quieto un segundo. Si sigue, sube la zona muerta o baja la anti-zona muerta. |
 

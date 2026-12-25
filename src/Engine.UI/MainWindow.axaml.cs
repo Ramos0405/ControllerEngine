@@ -38,6 +38,8 @@ public partial class MainWindow : Window
         InitFeedbackPages();
         InitShooterPages();
         InitPad();
+        InitPolling();
+        InitComponents();
         InitProfilePage();
         InitUpdates();
         UpdateSmoothingTexts();
@@ -110,9 +112,10 @@ public partial class MainWindow : Window
 
     private void ShowPage(int index)
     {
-        Control[] pages = [PagePad, PageMeasure, PageProfiles, PageMacros, PageLive];
+        Control[] pages = [PagePad, PageMeasure, PageProfiles, PageMacros, PageLive, PageComponents];
         for (int i = 0; i < pages.Length; i++) pages[i].IsVisible = i == index;
         if (PageProfiles.IsVisible) RefreshOpenPrograms();
+        if (PageComponents.IsVisible) _ = RefreshComponentsAsync();
         if (!PageMeasure.IsVisible) StopMeasuring();
     }
 
@@ -124,6 +127,7 @@ public partial class MainWindow : Window
 
         _loadOnNextConfig = true;
         _controllerConnected = false;
+        SetPolling(false);
         ResetLive();
         SetStatus(false, "Conectando con el motor…", "");
         MessageText.Text = "";
@@ -168,6 +172,10 @@ public partial class MainWindow : Window
                 {
                     ShowApplied();
                 }
+                break;
+
+            case PollingResultMessage r:
+                OnPollingResult(r);
                 break;
 
             case ErrorMessage e:

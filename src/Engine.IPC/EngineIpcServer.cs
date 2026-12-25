@@ -74,6 +74,15 @@ public sealed class EngineIpcServer
         await SendAsync(_profiles.Describe());
         await SendAsync(new ConfigMessage(_runtime.Config));
 
+        int measuring = 0;
+        Task pollingTask = Task.CompletedTask;
+        async Task MeasureAsync()
+        {
+            try { await SendAsync(new PollingResultMessage(await _runtime.MeasurePollingAsync(token))); }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) { }
+            finally { Volatile.Write(ref measuring, 0); }
+        }
+
         Task streamTask = Task.Run(async () =>
         {
             try
@@ -128,6 +137,10 @@ public sealed class EngineIpcServer
                 {
                     _ = TestRumbleAsync();
                 }
+                else if (message is StartPollingTestMessage)
+                {
+                    if (Interlocked.Exchange(ref measuring, 1) == 0) pollingTask = MeasureAsync();
+                }
                 else if (message is SetConfigMessage { Config: { } newConfig } set)
                 {
                     try
@@ -150,6 +163,7 @@ public sealed class EngineIpcServer
         {
             clientCts.Cancel();
             await streamTask;
+            await pollingTask; // usa el canal: no puede sobrevivirle
         }
     }
 

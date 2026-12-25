@@ -38,6 +38,7 @@
           <ListBoxItem>Perfiles</ListBoxItem>
           <ListBoxItem>Macros</ListBoxItem>
           <ListBoxItem>Datos</ListBoxItem>
+          <ListBoxItem>Componentes</ListBoxItem>
         </ListBox>
       </DockPanel>
     </Border>
@@ -307,6 +308,16 @@
 
             <Border Classes="card">
               <StackPanel Spacing="10">
+                <TextBlock Text="Frecuencia del mando (Hz)" Classes="h2" />
+                <Button x:Name="PollingButton" Content="Medir 10 segundos" />
+                <TextBlock x:Name="PollingText" Classes="muted" TextWrapping="Wrap"
+                           Text="Cuenta las lecturas nuevas que llegan de verdad. Mide antes y después de cambiar la frecuencia USB; las mediciones se guardan." />
+                <StackPanel x:Name="PollingTable" Spacing="6" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
                 <TextBlock Text="Campo de tiro" Classes="h2" />
                 <WrapPanel>
                   <TextBlock Text="Zona muerta del juego" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -490,6 +501,48 @@
             </Border>
           </StackPanel>
         </ScrollViewer>
+
+      <!-- ===== COMPONENTES ===== -->
+      <ScrollViewer x:Name="PageComponents" IsVisible="False">
+        <StackPanel Spacing="16" Margin="0,0,0,16">
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <TextBlock x:Name="ComponentsSummary" Classes="h2" />
+              <StackPanel x:Name="ComponentList" Spacing="20" />
+              <Button x:Name="InstallMissingButton" Content="Descargar e instalar todo lo que falta" IsVisible="False" />
+              <StackPanel x:Name="ConsentPanel" Spacing="10" IsVisible="False">
+                <TextBlock x:Name="ConsentText" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="ConsentAcceptButton" Content="Aceptar y descargar" />
+                  <Button x:Name="ConsentCancelButton" Content="Cancelar" />
+                </StackPanel>
+              </StackPanel>
+              <ProgressBar x:Name="ComponentProgress" Minimum="0" Maximum="1" Height="8" IsVisible="False" />
+              <TextBlock x:Name="ComponentStatus" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="HidHidePanel" Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Permiso en HidHide" Classes="h2" />
+              <TextBlock x:Name="HidHideText" Classes="muted" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="HidHideAllowButton" Content="Permitir ControllerEngine" IsVisible="False" />
+                <Button x:Name="HidHideOpenButton" Content="Abrir HidHide" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Opcional: 1000 Hz por USB" Classes="h2" />
+              <TextBlock Classes="muted" TextWrapping="Wrap"
+                         Text="Requiere un driver de otro autor (hidusbf) que se instala a mano y puede chocar con algunos anticheats. No hace falta para usar la aplicación. Lee la guía antes de decidir." />
+              <Button x:Name="PollingGuideButton" Content="Abrir la guía" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
   </Grid>
 </Window>

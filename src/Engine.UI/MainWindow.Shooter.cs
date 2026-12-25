@@ -232,20 +232,20 @@ public partial class MainWindow
         AimEmptyText.IsVisible = rows.Count == 0;
         if (rows.Count == 0) return;
 
-        AddAimRow(true, "Perfil", "Zona del juego", "Sesiones", "Adquisición", "Dispersión", "Variación", "Pasadas", "Fallados");
+        AddRow(AimTable, true, "Perfil", "Zona del juego", "Sesiones", "Adquisición", "Dispersión", "Variación", "Pasadas", "Fallados");
         foreach (AimSummary s in rows)
         {
             string sessions = s.Sessions < AimHistory.SessionsToCompare
                 ? $"{s.Sessions} (faltan {AimHistory.SessionsToCompare - s.Sessions})"
                 : $"{s.Sessions}";
-            AddAimRow(false, s.Profile, $"{s.GameDeadzone * 100:F0} %", sessions, $"{s.Median.AcquisitionMs:F0} ms",
+            AddRow(AimTable, false, s.Profile, $"{s.GameDeadzone * 100:F0} %", sessions, $"{s.Median.AcquisitionMs:F0} ms",
                 $"{s.Median.Dispersion:F0} %", $"{s.Median.Variation:F0} %", $"{s.Median.Overshoots:F1}", $"{s.Median.Missed}");
         }
     }
 
-    private void AddAimRow(bool header, params string[] cells)
+    private static void AddRow(StackPanel table, bool header, params string[] cells)
     {
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,1.3*,1.3*,*,*,*,*,*") };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,1.3*,1.3*" + string.Concat(Enumerable.Repeat(",*", Math.Max(0, cells.Length - 3)))) };
         for (int i = 0; i < cells.Length; i++)
         {
             var text = new TextBlock { Text = cells[i], FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -253,6 +253,6 @@ public partial class MainWindow
             Grid.SetColumn(text, i);
             row.Children.Add(text);
         }
-        AimTable.Children.Add(row);
+        table.Children.Add(row);
     }
 }

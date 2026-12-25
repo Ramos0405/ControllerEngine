@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Engine.Core.Devices;
 using Engine.Core.State;
 using static Engine.Core.Parsing.SonyReportDecoding;
@@ -31,8 +32,8 @@ public sealed class DualSenseParser(ConnectionKind connection) : IReportParser
     }
 
     // [0]=LX [1]=LY [2]=RX [3]=RY [4]=L2 [5]=R2 [6]=contador [7]=cruceta+frontales [8]=hombros
-    // [9]=PS/touchpad/mute [15..20]=giroscopio [52]=batería
-    private static ControllerState Decode(ReadOnlySpan<byte> d, long timestamp)
+    // [9]=PS/touchpad/mute [15..20]=giroscopio [27..30]=reloj del sensor [52]=batería
+    private ControllerState Decode(ReadOnlySpan<byte> d, long timestamp)
     {
         ControllerButtons buttons = FaceAndDPad(d[7]) | Shoulders(d[8])
             | Flag(d[9], 0x01, ControllerButtons.PS)
@@ -47,6 +48,9 @@ public sealed class DualSenseParser(ConnectionKind connection) : IReportParser
         {
             Motion = d.Length > 20 ? Gyro(d[15..]) : null,
             Battery = d.Length > 52 ? Battery(d[52]) : null,
+            // El contador de [6] solo es fiable por USB; por Bluetooth la numeración va en la cabecera.
+            Stamp = connection == ConnectionKind.Usb && d.Length > 30
+                ? new ReportStamp(d[6], BinaryPrimitives.ReadUInt32LittleEndian(d[27..])) : null,
         };
     }
 

@@ -79,7 +79,7 @@ begin
 
   if (Missing <> '') and (not WizardSilent) then
     MsgBox('ControllerEngine necesita estos controladores, que no se encontraron en este equipo:' + Missing +
-           NL + NL + 'Puedes instalar ControllerEngine ahora e instalarlos después.', mbInformation, MB_OK);
+           NL + NL + 'Instala ControllerEngine y abre su pestaña "Componentes": los descarga por ti si aceptas.', mbInformation, MB_OK);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

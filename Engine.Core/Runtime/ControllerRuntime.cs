@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Engine.Contracts;
+using Engine.Core.Calibration;
 using Engine.Core.Feedback;
 using Engine.Core.Input;
 using Engine.Core.Output;
@@ -22,6 +23,7 @@ public sealed class ControllerRuntime
     private volatile ProcessingPipeline _pipeline;
     private volatile EngineConfig _config;
     private volatile HidInputReader? _reader;
+    private PollingTest? _pollingTest;
     private byte _largeMotor, _smallMotor;
     private bool _batteryLow;
     private int _battery = -1; // porcentaje, +1000 si está cargando, -1 si no se sabe
@@ -103,8 +105,19 @@ public sealed class ControllerRuntime
         PushFeedback();
     }
 
+    /// <summary>Mide la frecuencia del mando conectado. Devuelve null si no llegan datos a tiempo.</summary>
+    public async Task<PollingResult?> MeasurePollingAsync(CancellationToken ct, double seconds = PollingTest.DefaultSeconds)
+    {
+        var test = new PollingTest(seconds);
+        _pollingTest = test;
+        try { return await test.Completed.WaitAsync(TimeSpan.FromSeconds(seconds + 3), ct); }
+        catch (TimeoutException) { return null; }
+        finally { Interlocked.CompareExchange(ref _pollingTest, null, test); }
+    }
+
     private void OnState(in ControllerState input)
     {
+        Volatile.Read(ref _pollingTest)?.Add(in input);
         long start = Stopwatch.GetTimestamp();
         ControllerState calibrated = _calibrator.Process(in input);
         ControllerState processed = _pipeline.Process(in calibrated);

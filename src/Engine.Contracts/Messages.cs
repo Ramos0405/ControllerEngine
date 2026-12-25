@@ -13,6 +13,8 @@ namespace Engine.Contracts;
 [JsonDerivedType(typeof(ProfilesMessage), "profiles")]
 [JsonDerivedType(typeof(ProfileCommandMessage), "profileCommand")]
 [JsonDerivedType(typeof(TestRumbleMessage), "testRumble")]
+[JsonDerivedType(typeof(StartPollingTestMessage), "startPollingTest")]
+[JsonDerivedType(typeof(PollingResultMessage), "pollingResult")]
 public abstract record Message;
 
 // Motor -> panel
@@ -35,6 +37,13 @@ public sealed record FrameState(
 public sealed record FrameMessage(FrameState Input, FrameState Output) : Message;
 public sealed record ErrorMessage(string Text) : Message;
 
+/// <summary>Frecuencia real del mando. Repetidas y perdidas: null si el mando no permite saberlo.</summary>
+public sealed record PollingResult(
+    DateTime Date, double Hz, double MedianMs, double P99Ms, double MaxMs, double? RepeatedPercent, double? LostPercent);
+
+/// <summary>Result es null si no llegaron datos a tiempo.</summary>
+public sealed record PollingResultMessage(PollingResult? Result) : Message;
+
 public sealed record ProfileSummary(string Name, List<string> Games);
 
 /// <summary>Current: el que se está aplicando. Base: el elegido a mano, al que se vuelve al salir de un juego.</summary>
@@ -45,6 +54,7 @@ public sealed record ProfilesMessage(
 /// <summary>Profile: perfil que se estaba editando. Evita guardar en otro si el motor acaba de cambiar de perfil.</summary>
 public sealed record SetConfigMessage(EngineConfig Config, string? Profile = null) : Message;
 public sealed record TestRumbleMessage : Message;
+public sealed record StartPollingTestMessage : Message;
 
 public enum ProfileAction { Select, Create, Rename, Delete, SetGames, SetAutoSwitch, Import }
 

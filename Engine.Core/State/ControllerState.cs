@@ -5,6 +5,9 @@ public readonly record struct MotionState(float PitchDps, float YawDps, float Ro
 
 public readonly record struct BatteryState(int Percent, bool Charging);
 
+/// <summary>Marcas que pone el propio mando: contador de informes y reloj del sensor. Sirven para ver si repite o se pierde alguno.</summary>
+public readonly record struct ReportStamp(byte Counter, uint SensorClock);
+
 public readonly record struct ControllerState(
     float LeftX, float LeftY,
     float RightX, float RightY,
@@ -15,6 +18,7 @@ public readonly record struct ControllerState(
     /// <summary>null si el informe no trae sensores (modo Bluetooth reducido).</summary>
     public MotionState? Motion { get; init; }
     public BatteryState? Battery { get; init; }
+    public ReportStamp? Stamp { get; init; }
 
     public bool IsPressed(ControllerButtons button) => (Buttons & button) == button;
 }

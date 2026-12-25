@@ -74,25 +74,7 @@ public static class Updater
         Directory.CreateDirectory(folder);
         string file = Path.Combine(folder, Path.GetFileName(new Uri(update.DownloadUrl).LocalPath));
 
-        using (HttpResponseMessage response = await Http.GetAsync(
-                   update.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
-        {
-            response.EnsureSuccessStatusCode();
-            long total = response.Content.Headers.ContentLength ?? 0;
-
-            await using Stream source = await response.Content.ReadAsStreamAsync(ct);
-            await using FileStream target = File.Create(file);
-
-            var buffer = new byte[81920];
-            long done = 0;
-            int read;
-            while ((read = await source.ReadAsync(buffer, ct)) > 0)
-            {
-                await target.WriteAsync(buffer.AsMemory(0, read), ct);
-                done += read;
-                if (total > 0) progress?.Report((double)done / total);
-            }
-        }
+        await DownloadAsync(update.DownloadUrl, file, progress, ct);
 
         string expected = (await Http.GetStringAsync(update.HashUrl, ct)).Trim().Split(' ', '\t')[0];
 
@@ -106,6 +88,26 @@ public static class Updater
             throw new InvalidOperationException("La descarga no coincide con su huella SHA-256 (puede estar dañada). No se instalará.");
         }
         return file;
+    }
+
+    internal static async Task DownloadAsync(string url, string file, IProgress<double>? progress, CancellationToken ct)
+    {
+        using HttpResponseMessage response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        response.EnsureSuccessStatusCode();
+        long total = response.Content.Headers.ContentLength ?? 0;
+
+        await using Stream source = await response.Content.ReadAsStreamAsync(ct);
+        await using FileStream target = File.Create(file);
+
+        var buffer = new byte[81920];
+        long done = 0;
+        int read;
+        while ((read = await source.ReadAsync(buffer, ct)) > 0)
+        {
+            await target.WriteAsync(buffer.AsMemory(0, read), ct);
+            done += read;
+            if (total > 0) progress?.Report((double)done / total);
+        }
     }
 
     /// <summary>Ejecuta el instalador en modo silencioso. El instalador cierra esta aplicación y la vuelve a abrir.</summary>
