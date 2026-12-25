@@ -92,6 +92,15 @@ public sealed record AdsConfig
     public int TransitionMs { get; init; } = 80;     // 0 a 500: evita el tirón al entrar y salir
 }
 
+/// <summary>Ayudas de puntería sobre tu propio movimiento del stick derecho. Cada una va de 0 (apagada) a 1.</summary>
+public sealed record AimAssistConfig
+{
+    public bool Enabled { get; init; }
+    public float Brake { get; init; } = 0.8f;     // detiene la mira en cuanto sueltas el stick
+    public float Straight { get; init; } = 0.5f;  // quita el temblor del eje que no usas
+    public float Settle { get; init; } = 0.5f;    // ralentiza la corrección cuando te pasas del blanco
+}
+
 public enum GyroActivation { Always, WhileHeld, WhileReleased }
 
 /// <summary>Apuntar girando el mando: el giro se suma al stick derecho.</summary>
@@ -123,6 +132,7 @@ public sealed record EngineConfig
     public TriggerConfig RightTrigger { get; init; } = new();
     public SmoothingConfig Smoothing { get; init; } = new();
     public AdsConfig Ads { get; init; } = new();
+    public AimAssistConfig AimAssist { get; init; } = new();
     public GyroConfig Gyro { get; init; } = new();
     public FeedbackConfig Feedback { get; init; } = new();
     public List<ButtonMapConfig> ButtonMap { get; init; } = [];

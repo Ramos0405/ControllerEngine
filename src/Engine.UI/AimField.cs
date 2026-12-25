@@ -9,10 +9,10 @@ namespace Engine.UI;
 /// <summary>Dibuja el campo de tiro: blanco, mira y un texto central cuando no hay prueba en marcha.</summary>
 public sealed class AimField : Control
 {
-    private static readonly IBrush BackBrush = new SolidColorBrush(Color.Parse("#1A1B1E"));
-    private static readonly IPen CenterPen = new Pen(new SolidColorBrush(Color.Parse("#3A3C40")), 1);
-    private static readonly IBrush TargetBrush = new SolidColorBrush(Color.Parse("#F97316"));
-    private static readonly IBrush HoldBrush = new SolidColorBrush(Color.Parse("#34D399"));
+    private static readonly IBrush BackBrush = Palette.Well;
+    private static readonly IPen CenterPen = new Pen(Palette.Line, 1);
+    private static readonly IBrush TargetBrush = Palette.Target;
+    private static readonly IBrush HoldBrush = Palette.Ok;
     private static readonly IPen AimPen = new Pen(Brushes.White, 2);
 
     private AimTest? _test;
@@ -49,7 +49,7 @@ public sealed class AimField : Control
         }
 
         if (_hint.Length == 0) return;
-        var text = new FormattedText(_hint, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 14, Brushes.Gray)
+        var text = new FormattedText(_hint, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 14, Palette.Muted)
         {
             MaxTextWidth = Math.Max(1, w - 40),
             TextAlignment = TextAlignment.Center,

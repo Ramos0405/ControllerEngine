@@ -12,6 +12,8 @@ El programa lee el mando, aplica tus ajustes y lo presenta al juego como un mand
 - Zona muerta, límite exterior y anti-zona muerta, que compensa la zona muerta propia del juego.
 - Curvas de respuesta (lineal, potencia, en S, dinámica y escalonada) con editor gráfico, para sticks y gatillos.
 - Capa de apuntado (ADS): al mantener L2 baja la sensibilidad del stick y del giroscopio, con transición suave.
+- Ayudas de puntería sobre tu propio stick: frenado al soltar, trazo recto y corrección fina al pasarte del blanco.
+- Panel con tu mando dibujado y en vivo: pulsa una parte para ajustarla.
 - Calibración medida: detecta el centro real de tu stick y calcula la menor zona muerta sin deriva.
 - Campo de tiro que mide adquisición, dispersión y consistencia para comparar perfiles.
 - Perfil shooter listo para usar. Ver la [guía de calibración](docs/calibracion-shooter.md).
@@ -70,7 +72,7 @@ En *HidHide Configuration Client*:
 
 ## Primeros pasos
 
-- **Perfil por juego:** en *Perfiles y juegos*, crea un perfil, abre el juego, elígelo en la lista y agrégalo.
+- **Perfil por juego:** en *Perfiles*, crea un perfil, abre el juego, elígelo en la lista y agrégalo.
 - **Giroscopio:** actívalo y deja el mando quieto sobre la mesa un segundo para que se calibre. Si la mira va al revés, usa las casillas de invertir.
 - **Anti-zona muerta:** súbela hasta que la mira responda al mínimo toque, sin moverse sola.
 - **Macros:** cada paso es botón y milisegundos, separados por `;`. En `Cross 50; - 100; Cross+Circle 80`, el `-` es una pausa y el `+` junta botones.
@@ -116,7 +118,7 @@ El recorrido de cada lectura es:
 
 ```text
 Mando → calibración del giro → centro y zona muerta → suavizado → curvas → gatillos
-      → capa ADS → giroscopio → remapeo → turbo → macros → mando Xbox 360 virtual
+      → ayudas de puntería → capa ADS → giroscopio → remapeo → turbo → macros → mando Xbox 360 virtual
 ```
 
 ### Crear el instalador

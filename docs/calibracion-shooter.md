@@ -7,7 +7,7 @@ La sección 6 explica cómo comprobar con datos si un cambio te ayuda.
 
 ## 1. Calibrar los sticks
 
-Página *Calibrar y medir* → elige el stick → *Empezar calibración*.
+Página *Medir* → elige el stick → *Empezar calibración*.
 
 1. **Ocho sueltas.** Empuja a fondo y suelta de golpe, cada vez hacia un lado distinto. Un stick no vuelve siempre
    al mismo punto; esa variación, y no solo el temblor en reposo, es lo que causa la deriva.
@@ -25,7 +25,7 @@ Repite la calibración cada mes, o si la mira se mueve sola. Cada mando tiene su
 
 ## 2. Crear el perfil
 
-Página *Shooter (ADS)* → *Crear perfil shooter*. Hereda tu calibración y no cambia el perfil anterior.
+Página *Perfiles* → *Crear perfil shooter*. Hereda tu calibración y no cambia el perfil anterior.
 
 | Ajuste | Valor | Motivo |
 |---|---|---|
@@ -38,6 +38,17 @@ Página *Shooter (ADS)* → *Crear perfil shooter*. Hereda tu calibración y no 
 | ADS: stick | 65 % | Más control sobre blancos lejanos |
 | ADS: giroscopio | 50 % (opcional) | Baja ganancia para corregir con la muñeca |
 | ADS: transición | 80 ms | Evita el tirón al entrar y salir |
+| Ayudas de puntería | 80 / 50 / 50 % | Frenado, trazo recto y corrección fina (ver abajo) |
+
+**Ayudas de puntería** (*Mando* → *Puntería*)
+
+- **Frenado al soltar:** la mira se detiene en cuanto sueltas el stick, sin esperar a que el muelle vuelva ni rebotar.
+- **Trazo recto:** quita el temblor del eje que no usas. No cambia los movimientos a más de unos 19° del eje.
+- **Corrección fina:** si cambias de sentido porque te pasaste, la vuelta sale más lenta durante unos 0,4 s.
+
+Solo reducen o limpian lo que hace tu pulgar: nunca mueven la mira por su cuenta ni leen el juego. La ayuda de puntería del
+juego la decide el juego y no se puede aumentar desde el mando. Si notas que la mira frena cuando no quieres, baja
+*Frenado* o *Corrección fina*. Compara con y sin ayudas en el campo de tiro.
 
 **Qué curva elegir**
 
@@ -79,7 +90,7 @@ Para la mano: apoya el índice en L1/R1 y el corazón en L2/R2 solo si te result
 
 ### En la aplicación
 
-*Calibrar y medir* → *Campo de tiro*. Son 20 blancos, siempre los mismos: 10 cercanos (microajuste) y 10 lejanos (giro).
+*Medir* → *Campo de tiro*. Son 20 blancos, siempre los mismos: 10 cercanos (microajuste) y 10 lejanos (giro).
 
 | Métrica | Qué mide |
 |---|---|
@@ -117,7 +128,7 @@ La prueba de la aplicación no incluye retroceso ni asistencia de puntería, as�
 
 ## 7. Guardar y repetir
 
-Exporta el perfil en *Perfiles y juegos*. El archivo contiene todos los ajustes, incluida la calibración. En otro mando,
+Exporta el perfil en *Perfiles*. El archivo contiene todos los ajustes, incluida la calibración. En otro mando,
 impórtalo y repite solo la sección 1.
 
 Revisa las reglas de cada juego en línea sobre remapeo, macros y programas externos.

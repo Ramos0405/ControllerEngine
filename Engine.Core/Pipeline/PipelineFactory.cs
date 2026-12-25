@@ -27,6 +27,9 @@ public static class PipelineFactory
             config.LeftStick.AntiDeadzone, config.RightStick.AntiDeadzone));
         stages.Add(new TriggerStage(Trigger(config.LeftTrigger), Trigger(config.RightTrigger)));
 
+        var assist = new AimAssistStage(config.AimAssist, config.RightStick.AntiDeadzone); // valida aunque esté apagada
+        if (config.AimAssist.Enabled) stages.Add(assist);
+
         // Antes del remapeo: los botones que activan estas capas son siempre los físicos.
         var ads = new AdsBlend(config.Ads);
         if (config.Ads.Enabled) stages.Add(new AdsStage(ads, config.Ads.Sensitivity, config.RightStick.AntiDeadzone));

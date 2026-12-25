@@ -2,45 +2,46 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Engine.UI"
              x:Class="Engine.UI.ResponseEditor">
-  <StackPanel Spacing="8" Width="320">
-    <TextBlock x:Name="TitleText" Classes="h2" />
+  <WrapPanel>
+    <local:CurveGraph x:Name="Graph" Width="210" Height="210" Margin="0,0,28,8" />
 
-    <local:CurveGraph x:Name="Graph" Width="240" Height="240" HorizontalAlignment="Left" />
-    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
-               Text="Horizontal: lo que haces. Vertical: lo que recibe el juego. Línea gris: sin ajustes. Punto amarillo: dónde estás ahora." />
-
-    <TextBlock x:Name="LowerLabel" />
-    <StackPanel Orientation="Horizontal" Spacing="8">
-      <Slider x:Name="LowerSlider" Minimum="0" Maximum="0.5" Value="0.08" Width="200" />
-      <TextBlock x:Name="LowerText" VerticalAlignment="Center" />
-    </StackPanel>
-
-    <TextBlock x:Name="UpperLabel" />
-    <StackPanel Orientation="Horizontal" Spacing="8">
-      <Slider x:Name="UpperSlider" Minimum="0.6" Maximum="1" Value="1" Width="200" />
-      <TextBlock x:Name="UpperText" VerticalAlignment="Center" />
-    </StackPanel>
-
-    <StackPanel x:Name="AntiPanel" Spacing="8" IsVisible="False">
-      <TextBlock Text="Anti-zona muerta" />
+    <StackPanel Spacing="4" Width="290" Margin="0,0,28,8">
+      <TextBlock x:Name="TitleText" Classes="h2" Margin="0,0,0,6" />
+      <TextBlock x:Name="LowerLabel" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Slider x:Name="AntiSlider" Minimum="0" Maximum="0.4" Value="0" Width="200"
-                ToolTip.Tip="Compensa la zona muerta propia del juego. Súbela hasta que la mira reaccione al mínimo toque, sin moverse sola." />
-        <TextBlock x:Name="AntiText" VerticalAlignment="Center" />
+        <Slider x:Name="LowerSlider" Minimum="0" Maximum="0.5" Value="0.08" Width="220" />
+        <TextBlock x:Name="LowerText" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock x:Name="UpperLabel" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Slider x:Name="UpperSlider" Minimum="0.6" Maximum="1" Value="1" Width="220" />
+        <TextBlock x:Name="UpperText" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel x:Name="AntiPanel" Spacing="4" IsVisible="False">
+        <TextBlock Text="Anti-zona muerta" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Slider x:Name="AntiSlider" Minimum="0" Maximum="0.4" Value="0" Width="220"
+                  ToolTip.Tip="Compensa la zona muerta propia del juego. Súbela hasta que la mira reaccione al mínimo toque, sin moverse sola." />
+          <TextBlock x:Name="AntiText" VerticalAlignment="Center" />
+        </StackPanel>
       </StackPanel>
     </StackPanel>
 
-    <TextBlock Text="Curva" />
-    <ComboBox x:Name="CurveCombo" Width="260" SelectedIndex="1">
-      <ComboBoxItem>Lineal</ComboBoxItem>
-      <ComboBoxItem>Potencia (más precisión en el centro)</ComboBoxItem>
-      <ComboBoxItem>Curva en S</ComboBoxItem>
-      <ComboBoxItem>Dinámica (seguimiento)</ComboBoxItem>
-      <ComboBoxItem>Escalonada (precisión y giro)</ComboBoxItem>
-    </ComboBox>
-    <StackPanel Orientation="Horizontal" Spacing="8">
-      <Slider x:Name="CurveValueSlider" Minimum="0.4" Maximum="3" Value="1.4" Width="200" />
-      <TextBlock x:Name="CurveValueText" VerticalAlignment="Center" />
+    <StackPanel Spacing="8" Width="330">
+      <TextBlock Text="Curva" Classes="h2" />
+      <ComboBox x:Name="CurveCombo" Width="300" SelectedIndex="1">
+        <ComboBoxItem>Lineal</ComboBoxItem>
+        <ComboBoxItem>Potencia (más precisión en el centro)</ComboBoxItem>
+        <ComboBoxItem>Curva en S</ComboBoxItem>
+        <ComboBoxItem>Dinámica (seguimiento)</ComboBoxItem>
+        <ComboBoxItem>Escalonada (precisión y giro)</ComboBoxItem>
+      </ComboBox>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Slider x:Name="CurveValueSlider" Minimum="0.4" Maximum="3" Value="1.4" Width="200" />
+        <TextBlock x:Name="CurveValueText" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="En la gráfica, de izquierda a derecha es lo que haces y hacia arriba lo que recibe el juego. El punto amarillo eres tú ahora mismo." />
     </StackPanel>
-  </StackPanel>
+  </WrapPanel>
 </UserControl>

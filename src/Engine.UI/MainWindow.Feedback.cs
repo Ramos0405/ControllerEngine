@@ -5,7 +5,7 @@ using Engine.Contracts;
 
 namespace Engine.UI;
 
-// Páginas "Giroscopio" y "Vibración, luz y gatillos".
+// Giroscopio, vibración, luz y gatillos adaptativos.
 public partial class MainWindow
 {
     private static readonly string[] Swatches =
@@ -100,7 +100,10 @@ public partial class MainWindow
         GyroDeadText.Text = $"{GyroDeadSlider.Value:F1} °/s";
         GyroAntiText.Text = $"{GyroAntiSlider.Value * 100:F0} %";
         RumbleText.Text = $"{RumbleSlider.Value * 100:F0} %";
-        if (IsColor(LightBox.Text)) LightPreview.Background = new SolidColorBrush(Color.Parse(LightBox.Text!));
+        if (!IsColor(LightBox.Text)) return;
+        Color light = Color.Parse(LightBox.Text!);
+        LightPreview.Background = new SolidColorBrush(light);
+        Pad.SetLight(light);
     }
 
     private static bool IsColor(string? text) =>

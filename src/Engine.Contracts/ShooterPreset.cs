@@ -22,6 +22,7 @@ public static class ShooterPreset
         // El filtro de fábrica prioriza la suavidad; aquí se cambia parte de ella por menos retraso.
         Smoothing = new SmoothingConfig { Enabled = true, MinCutoff = 4f, Beta = 20f },
         Ads = new AdsConfig { Enabled = true },
+        AimAssist = new AimAssistConfig { Enabled = true },
         Gyro = current.Gyro with
         {
             Enabled = gyro, Activation = GyroActivation.WhileHeld, Button = "L2",

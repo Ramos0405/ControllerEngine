@@ -7,7 +7,7 @@ using Engine.Core.Calibration;
 
 namespace Engine.UI;
 
-// Páginas "Shooter (ADS)" y "Calibrar y medir".
+// Puntería (ayudas y ADS), perfil shooter y página "Medir".
 public partial class MainWindow
 {
     private const string FieldHint = "Lleva la mira al blanco y mantenla quieta encima hasta que desaparezca.";
@@ -24,8 +24,9 @@ public partial class MainWindow
         AdsButtonCombo.ItemsSource = ButtonLook.Labels;
         LoadAds(_config);
         AdsCheck.IsCheckedChanged += (_, _) => OnEdited();
+        AssistCheck.IsCheckedChanged += (_, _) => OnEdited();
         AdsButtonCombo.SelectionChanged += (_, _) => OnEdited();
-        foreach (Slider slider in new[] { AdsSensSlider, AdsGyroSlider, AdsTimeSlider })
+        foreach (Slider slider in new[] { AdsSensSlider, AdsGyroSlider, AdsTimeSlider, BrakeSlider, StraightSlider, SettleSlider })
             slider.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) OnEdited(); };
 
         PresetCreateButton.Click += (_, _) =>
@@ -54,6 +55,10 @@ public partial class MainWindow
         AdsSensSlider.Value = c.Ads.Sensitivity;
         AdsGyroSlider.Value = c.Ads.GyroFactor;
         AdsTimeSlider.Value = c.Ads.TransitionMs;
+        AssistCheck.IsChecked = c.AimAssist.Enabled;
+        BrakeSlider.Value = c.AimAssist.Brake;
+        StraightSlider.Value = c.AimAssist.Straight;
+        SettleSlider.Value = c.AimAssist.Settle;
         UpdateAdsTexts();
     }
 
@@ -66,8 +71,20 @@ public partial class MainWindow
         TransitionMs = (int)Math.Round(AdsTimeSlider.Value),
     };
 
+    private AimAssistConfig ReadAssist() => new()
+    {
+        Enabled = AssistCheck.IsChecked == true,
+        Brake = (float)BrakeSlider.Value,
+        Straight = (float)StraightSlider.Value,
+        Settle = (float)SettleSlider.Value,
+    };
+
     private void UpdateAdsTexts()
     {
+        BrakeText.Text = $"{BrakeSlider.Value * 100:F0} %";
+        StraightText.Text = $"{StraightSlider.Value * 100:F0} %";
+        SettleText.Text = $"{SettleSlider.Value * 100:F0} %";
+        BrakeSlider.IsEnabled = StraightSlider.IsEnabled = SettleSlider.IsEnabled = AssistCheck.IsChecked == true;
         AdsSensText.Text = $"{AdsSensSlider.Value * 100:F0} %";
         AdsGyroText.Text = AdsGyroSlider.Value < 0.005 ? "sin giro" : $"{AdsGyroSlider.Value * 100:F0} %";
         AdsTimeText.Text = $"{AdsTimeSlider.Value:F0} ms";

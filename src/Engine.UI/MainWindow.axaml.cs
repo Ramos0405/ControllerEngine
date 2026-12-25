@@ -9,12 +9,6 @@ namespace Engine.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#3B82F6"));
-    private static readonly IBrush ChipOffBrush = new SolidColorBrush(Color.Parse("#2A2C30"));
-    private static readonly IBrush CardBorderBrush = new SolidColorBrush(Color.Parse("#2E3136"));
-    private static readonly IBrush OkBrush = new SolidColorBrush(Color.Parse("#34D399"));
-    private static readonly IBrush WarnBrush = new SolidColorBrush(Color.Parse("#FBBF24"));
-
     private readonly EngineClient _client = new();
     private readonly DispatcherTimer _sendTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private readonly List<(string Name, ComboBox Combo, List<string> Targets)> _buttonRows = [];
@@ -43,6 +37,7 @@ public partial class MainWindow : Window
         InitMacroPage();
         InitFeedbackPages();
         InitShooterPages();
+        InitPad();
         InitProfilePage();
         InitUpdates();
         UpdateSmoothingTexts();
@@ -115,21 +110,8 @@ public partial class MainWindow : Window
 
     private void ShowPage(int index)
     {
-        (Control Page, string Title)[] pages =
-        [
-            (PageLive, "En vivo"),
-            (PageProfiles, "Perfiles y juegos"),
-            (PageResponse, "Respuesta de sticks y gatillos"),
-            (PageShooter, "Shooter: apuntado (ADS)"),
-            (PageMeasure, "Calibrar y medir"),
-            (PageGyro, "Giroscopio"),
-            (PageFeedback, "Vibración, luz y gatillos"),
-            (PageButtons, "Remapeo de botones"),
-            (PageMacros, "Macros y turbo"),
-            (PageTelemetry, "Telemetría"),
-        ];
-        for (int i = 0; i < pages.Length; i++) pages[i].Page.IsVisible = i == index;
-        if (index >= 0 && index < pages.Length) PageTitle.Text = pages[index].Title;
+        Control[] pages = [PagePad, PageMeasure, PageProfiles, PageMacros, PageLive];
+        for (int i = 0; i < pages.Length; i++) pages[i].IsVisible = i == index;
         if (PageProfiles.IsVisible) RefreshOpenPrograms();
         if (!PageMeasure.IsVisible) StopMeasuring();
     }
@@ -149,7 +131,7 @@ public partial class MainWindow : Window
 
     private void SetStatus(bool ok, string title, string detail)
     {
-        StatusDot.Fill = ok ? OkBrush : WarnBrush;
+        StatusDot.Fill = ok ? Palette.Ok : Palette.Warn;
         StatusTitle.Text = title;
         StatusDetail.Text = detail;
     }
@@ -184,7 +166,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    MessageText.Text = "Cambios aplicados.";
+                    ShowApplied();
                 }
                 break;
 
@@ -192,6 +174,14 @@ public partial class MainWindow : Window
                 MessageText.Text = e.Text;
                 break;
         }
+    }
+
+    // Confirma y se quita solo; los errores se quedan hasta el siguiente cambio.
+    private void ShowApplied()
+    {
+        const string applied = "Cambios aplicados.";
+        MessageText.Text = applied;
+        DispatcherTimer.RunOnce(() => { if (MessageText.Text == applied) MessageText.Text = ""; }, TimeSpan.FromSeconds(2));
     }
 
     private void ShowStatus(StatusMessage s)
@@ -223,13 +213,13 @@ public partial class MainWindow : Window
         {
             LeftPad.SetState(i.LeftX, i.LeftY, o.LeftX, o.LeftY);
             RightPad.SetState(i.RightX, i.RightY, o.RightX, o.RightY);
-            LeftReadout.Text = $"entrada ({i.LeftX,5:F2}, {i.LeftY,5:F2})  →  salida ({o.LeftX,5:F2}, {o.LeftY,5:F2})";
-            RightReadout.Text = $"entrada ({i.RightX,5:F2}, {i.RightY,5:F2})  →  salida ({o.RightX,5:F2}, {o.RightY,5:F2})";
+            LeftReadout.Text = $"Entrada ({i.LeftX,5:F2}, {i.LeftY,5:F2}), salida ({o.LeftX,5:F2}, {o.LeftY,5:F2})";
+            RightReadout.Text = $"Entrada ({i.RightX,5:F2}, {i.RightY,5:F2}), salida ({o.RightX,5:F2}, {o.RightY,5:F2})";
 
             L2Bar.Value = o.L2;
             R2Bar.Value = o.R2;
-            L2Text.Text = $"entrada {i.L2:F2}  →  salida {o.L2:F2}";
-            R2Text.Text = $"entrada {i.R2:F2}  →  salida {o.R2:F2}";
+            L2Text.Text = $"Entrada {i.L2:F2}, salida {o.L2:F2}";
+            R2Text.Text = $"Entrada {i.R2:F2}, salida {o.R2:F2}";
 
             for (int b = 0; b < _chips.Length; b++)
                 SetChip(b, (o.Buttons & (1u << b)) != 0);
@@ -237,8 +227,9 @@ public partial class MainWindow : Window
 
         if (PageMeasure.IsVisible) OnMeasureFrame(f);
 
-        if (PageResponse.IsVisible)
+        if (PagePad.IsVisible)
         {
+            Pad.SetState(i);
             LeftEditor.SetLiveInput(Magnitude(i.LeftX, i.LeftY));
             RightEditor.SetLiveInput(Magnitude(i.RightX, i.RightY));
             L2Editor.SetLiveInput(i.L2);
@@ -249,6 +240,7 @@ public partial class MainWindow : Window
     private void ResetLive()
     {
         StopMeasuring();
+        Pad.SetDisconnected();
         LeftPad.SetState(0, 0, 0, 0);
         RightPad.SetState(0, 0, 0, 0);
         LeftReadout.Text = RightReadout.Text = "";
@@ -271,12 +263,12 @@ public partial class MainWindow : Window
             var text = new TextBlock
             {
                 Text = ButtonLook.Glyphs[i],
-                Foreground = Brushes.Gray,
+                Foreground = Palette.Muted,
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
             var chip = new Border
             {
-                Background = ChipOffBrush,
+                Background = Palette.Raised,
                 CornerRadius = new Avalonia.CornerRadius(8),
                 Padding = new Avalonia.Thickness(12, 8),
                 Margin = new Avalonia.Thickness(0, 0, 8, 8),
@@ -293,8 +285,8 @@ public partial class MainWindow : Window
     {
         if (_chipOn[index] == on) return;
         _chipOn[index] = on;
-        _chips[index].Background = on ? AccentBrush : ChipOffBrush;
-        _chipTexts[index].Foreground = on ? Brushes.White : Brushes.Gray;
+        _chips[index].Background = on ? Palette.Accent : Palette.Raised;
+        _chipTexts[index].Foreground = on ? Palette.Well : Palette.Muted;
     }
 
     // ---------- Telemetría ----------
@@ -308,7 +300,7 @@ public partial class MainWindow : Window
         HzText.Text = hz > 0 ? $"{hz:F0} Hz" : "—";
         IntervalText.Text = $"{t.AvgIntervalMs:F2} ms  (máx {t.MaxIntervalMs:F2})";
         ProcessText.Text = $"{t.AvgProcessingMicros:F1} µs  (máx {t.MaxProcessingMicros:F1})";
-        CountText.Text = $"{t.Frames:N0} cuadros · {t.ReportsRejected} rechazados";
+        CountText.Text = $"{t.Frames:N0} cuadros, {t.ReportsRejected} rechazados";
 
         if (t.Frames != _lastFrames)
         {
@@ -323,17 +315,17 @@ public partial class MainWindow : Window
         if (t.AvgIntervalMs <= 0)
         {
             QualityText.Text = "Sin datos todavía.";
-            QualityText.Foreground = Brushes.Gray;
+            QualityText.Foreground = Palette.Muted;
         }
         else if (t.MaxIntervalMs > t.AvgIntervalMs * 2.5)
         {
             QualityText.Text = $"Con saltos: el intervalo máximo ({t.MaxIntervalMs:F1} ms) es mucho mayor que el promedio.";
-            QualityText.Foreground = WarnBrush;
+            QualityText.Foreground = Palette.Warn;
         }
         else
         {
             QualityText.Text = "Estable: las lecturas llegan a intervalos regulares.";
-            QualityText.Foreground = OkBrush;
+            QualityText.Foreground = Palette.Ok;
         }
     }
 
@@ -359,6 +351,7 @@ public partial class MainWindow : Window
         UpdateSmoothingTexts();
         UpdateFeedbackTexts();
         RefreshPadRings();
+        Pad.SetRemaps(c.ButtonMap);
     }
 
     private EngineConfig BuildConfig()
@@ -383,6 +376,7 @@ public partial class MainWindow : Window
             },
             ButtonMap = ReadButtonMap(),
             Ads = ReadAds(),
+            AimAssist = ReadAssist(),
             Gyro = ReadGyro(),
             Feedback = ReadFeedback(),
         };
@@ -394,6 +388,7 @@ public partial class MainWindow : Window
         UpdateSmoothingTexts();
         UpdateFeedbackTexts();
         RefreshPadRings();
+        Pad.SetRemaps(ReadButtonMap());
         _sendTimer.Stop();
         _sendTimer.Start();
     }
@@ -462,12 +457,12 @@ public partial class MainWindow : Window
 
             combo.SelectionChanged += (_, _) =>
             {
-                card.BorderBrush = combo.SelectedIndex > 0 ? AccentBrush : CardBorderBrush;
                 OnEdited();
             };
 
             ButtonsPanel.Children.Add(card);
             _buttonRows.Add((name, combo, targets));
+            _buttonCards[name] = card;
         }
     }
 

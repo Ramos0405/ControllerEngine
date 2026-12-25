@@ -6,11 +6,11 @@ namespace Engine.UI;
 
 public sealed class StickPad : Control
 {
-    private static readonly IBrush BackBrush = new SolidColorBrush(Color.Parse("#1A1B1E"));
+    private static readonly IBrush BackBrush = Palette.Well;
     private static readonly IBrush DeadBrush = new SolidColorBrush(Color.Parse("#33FFFFFF"));
-    private static readonly IPen RingPen = new Pen(Brushes.DimGray, 2);
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#3A3C40")), 1);
-    private static readonly IPen LinePen = new Pen(Brushes.DodgerBlue, 2);
+    private static readonly IPen RingPen = new Pen(Palette.Line, 2);
+    private static readonly IPen GridPen = new Pen(Palette.Line, 1);
+    private static readonly IPen LinePen = new Pen(Palette.Accent, 2);
 
     private double _deadzone, _inX, _inY, _outX, _outY;
 
@@ -44,9 +44,9 @@ public sealed class StickPad : Control
         Point raw = ToPoint(center, r, _inX, _inY);
         Point processed = ToPoint(center, r, _outX, _outY);
 
-        context.DrawEllipse(Brushes.Gray, null, raw, 6, 6);
+        context.DrawEllipse(Palette.Muted, null, raw, 6, 6);
         context.DrawLine(LinePen, center, processed);
-        context.DrawEllipse(Brushes.DodgerBlue, null, processed, 9, 9);
+        context.DrawEllipse(Palette.Accent, null, processed, 9, 9);
     }
 
     private static Point ToPoint(Point center, double r, double x, double y)

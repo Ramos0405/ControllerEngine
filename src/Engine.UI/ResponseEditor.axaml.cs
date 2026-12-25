@@ -8,6 +8,8 @@ namespace Engine.UI;
 
 public partial class ResponseEditor : UserControl
 {
+    private const double MinTravel = 0.05; // el final siempre queda después del inicio
+
     private bool _loading;
 
     /// <summary>El usuario cambió algo (no se dispara al cargar valores desde el motor).</summary>
@@ -38,6 +40,7 @@ public partial class ResponseEditor : UserControl
     public void Setup(string title, string lowerLabel, string upperLabel, bool isStick = false)
     {
         AntiPanel.IsVisible = isStick;
+        UpperSlider.Minimum = isStick ? 0.5 : 0.15; // un gatillo de recorrido corto termina mucho antes que un stick
         TitleText.Text = title;
         LowerLabel.Text = lowerLabel;
         UpperLabel.Text = upperLabel;
@@ -72,6 +75,12 @@ public partial class ResponseEditor : UserControl
     private void OnChanged()
     {
         if (_loading) return;
+        if (UpperSlider.Value < LowerSlider.Value + MinTravel)
+        {
+            _loading = true;
+            UpperSlider.Value = LowerSlider.Value + MinTravel;
+            _loading = false;
+        }
         Refresh();
         Edited?.Invoke();
     }

@@ -8,8 +8,8 @@ public sealed class Sparkline : Control
 {
     private const int Capacity = 120;
 
-    private static readonly IBrush BackBrush = new SolidColorBrush(Color.Parse("#1A1B1E"));
-    private static readonly IPen LinePen = new Pen(Brushes.DodgerBlue, 2);
+    private static readonly IBrush BackBrush = Palette.Well;
+    private static readonly IPen LinePen = new Pen(Palette.Accent, 2);
 
     private readonly List<double> _values = [];
 

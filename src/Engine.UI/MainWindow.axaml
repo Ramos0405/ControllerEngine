@@ -2,74 +2,49 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Engine.UI"
         x:Class="Engine.UI.MainWindow"
-        Title="ControllerEngine · Panel"
-        Width="1100" Height="780" MinWidth="900" MinHeight="620"
-        Background="#17181A">
+        Title="ControllerEngine"
+        Width="1100" Height="820" MinWidth="900" MinHeight="640"
+        Background="#222733">
 
-  <Grid ColumnDefinitions="230,*">
+  <Grid RowDefinitions="Auto,Auto,*">
 
-    <!-- ===== Barra lateral ===== -->
-    <Border Grid.Column="0" Background="#1E1F22" Padding="14">
+    <!-- ===== Cabecera ===== -->
+    <Border Background="#1B1F29" Padding="28,10">
       <DockPanel>
-
-        <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" Classes="muted" FontSize="12" Margin="6,8,0,0" />
-
-        <Button x:Name="ExitButton" DockPanel.Dock="Bottom" Content="Salir del programa"
-                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,10,0,0" />
-
-        <Button x:Name="CheckUpdatesButton" DockPanel.Dock="Bottom" Content="Buscar actualizaciones"
-                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,10,0,0" />
-
-        <Border DockPanel.Dock="Bottom" Classes="card" Padding="12">
-          <StackPanel Spacing="4">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Center" />
-              <TextBlock x:Name="StatusTitle" Classes="h2" Text="Sin conexión" />
-            </StackPanel>
-            <TextBlock x:Name="StatusDetail" Classes="muted" FontSize="12" TextWrapping="Wrap"
-                       Text="Buscando el motor..." />
-          </StackPanel>
-        </Border>
-
-        <StackPanel Spacing="18">
-          <StackPanel Spacing="2" Margin="6,4,0,0">
-            <TextBlock Text="ControllerEngine" FontSize="18" FontWeight="Bold" />
-            <TextBlock Text="Panel de control" Classes="muted" FontSize="12" />
-          </StackPanel>
-
-          <ListBox x:Name="Nav" SelectedIndex="0" Background="Transparent">
-            <ListBoxItem>En vivo</ListBoxItem>
-            <ListBoxItem>Perfiles y juegos</ListBoxItem>
-            <ListBoxItem>Respuesta</ListBoxItem>
-            <ListBoxItem>Shooter (ADS)</ListBoxItem>
-            <ListBoxItem>Calibrar y medir</ListBoxItem>
-            <ListBoxItem>Giroscopio</ListBoxItem>
-            <ListBoxItem>Vibración, luz y gatillos</ListBoxItem>
-            <ListBoxItem>Botones</ListBoxItem>
-            <ListBoxItem>Macros y turbo</ListBoxItem>
-            <ListBoxItem>Telemetría</ListBoxItem>
-          </ListBox>
-
-          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="6,0,0,0"
-                     Text="Al cerrar esta ventana, ControllerEngine sigue funcionando en la bandeja del sistema (junto al reloj)." />
+        <Button x:Name="ProgramButton" DockPanel.Dock="Right" Content="Programa" Margin="16,0,0,0">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="10" Width="240">
+                <TextBlock x:Name="VersionText" Classes="muted" />
+                <Button x:Name="CheckUpdatesButton" Content="Buscar actualizaciones" HorizontalAlignment="Stretch" />
+                <Button x:Name="ExitButton" Content="Salir del programa" HorizontalAlignment="Stretch" />
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Al cerrar la ventana, el programa sigue funcionando junto al reloj." />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                    Background="Transparent" x:Name="StatusPanel">
+          <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Center" />
+          <TextBlock x:Name="StatusTitle" Text="Sin conexión" VerticalAlignment="Center" />
         </StackPanel>
+        <ComboBox x:Name="ProfileCombo" MinWidth="170" VerticalAlignment="Center" Margin="0,0,20,0"
+                  AutomationProperties.Name="Perfil" ToolTip.Tip="Perfil activo" />
+        <ListBox x:Name="Nav" Classes="tabs" SelectedIndex="0" Background="Transparent">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBoxItem>Mando</ListBoxItem>
+          <ListBoxItem>Medir</ListBoxItem>
+          <ListBoxItem>Perfiles</ListBoxItem>
+          <ListBoxItem>Macros</ListBoxItem>
+          <ListBoxItem>Datos</ListBoxItem>
+        </ListBox>
       </DockPanel>
     </Border>
 
-    <!-- ===== Contenido ===== -->
-    <Grid Grid.Column="1" Margin="28,24,28,16" RowDefinitions="Auto,*">
-
-      <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,16">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Perfil" Classes="muted" VerticalAlignment="Center" />
-            <ComboBox x:Name="ProfileCombo" MinWidth="190" />
-          </StackPanel>
-          <TextBlock x:Name="PageTitle" Classes="title" Text="En vivo" />
-        </DockPanel>
-        <TextBlock x:Name="MessageText" Foreground="#FBBF24" TextWrapping="Wrap" MinHeight="18" />
-
-        <Border x:Name="UpdateBanner" Classes="card" IsVisible="False" Margin="0,8,0,0" BorderBrush="#3B82F6">
+    <StackPanel Grid.Row="1" Margin="28,6,28,6">
+      <TextBlock x:Name="MessageText" Foreground="#FFC857" TextWrapping="Wrap" MinHeight="18" />
+      <Border x:Name="UpdateBanner" Classes="card" IsVisible="False" Margin="0,8,0,0">
           <StackPanel Spacing="8">
             <TextBlock x:Name="UpdateText" Classes="h2" TextWrapping="Wrap" />
             <TextBlock x:Name="UpdateNotes" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxHeight="80" />
@@ -81,183 +56,157 @@
             </StackPanel>
           </StackPanel>
         </Border>
-      </StackPanel>
+    </StackPanel>
 
-      <Grid Grid.Row="1">
+    <Grid Grid.Row="2" Margin="28,0,28,0">
 
-        <!-- ===== EN VIVO ===== -->
-        <ScrollViewer x:Name="PageLive">
-          <StackPanel Spacing="4">
-            <WrapPanel>
-              <Border Classes="card" Width="290" Margin="0,0,16,16">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="Stick izquierdo" Classes="h2" />
-                  <local:StickPad x:Name="LeftPad" Width="256" Height="256" />
-                  <TextBlock x:Name="LeftReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-                  <TextBlock Classes="muted" FontSize="12" Text="Gris: lo que entra · Azul: lo que recibe el juego" />
-                </StackPanel>
-              </Border>
-
-              <Border Classes="card" Width="290" Margin="0,0,16,16">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="Stick derecho" Classes="h2" />
-                  <local:StickPad x:Name="RightPad" Width="256" Height="256" />
-                  <TextBlock x:Name="RightReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-                  <TextBlock Classes="muted" FontSize="12" Text="El círculo claro del centro es la zona muerta." />
-                </StackPanel>
-              </Border>
-
-              <Border Classes="card" Width="290" Margin="0,0,16,16">
-                <StackPanel Spacing="10">
-                  <TextBlock Text="Gatillos" Classes="h2" />
-                  <TextBlock Text="L2" Classes="muted" />
-                  <ProgressBar x:Name="L2Bar" Minimum="0" Maximum="1" Height="14" />
-                  <TextBlock x:Name="L2Text" Classes="muted" FontSize="12" />
-                  <TextBlock Text="R2" Classes="muted" Margin="0,8,0,0" />
-                  <ProgressBar x:Name="R2Bar" Minimum="0" Maximum="1" Height="14" />
-                  <TextBlock x:Name="R2Text" Classes="muted" FontSize="12" />
-                </StackPanel>
-              </Border>
-            </WrapPanel>
-
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="Botones (lo que recibe el juego)" Classes="h2" />
-                <WrapPanel x:Name="ChipsPanel" />
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-
-        <!-- ===== PERFILES ===== -->
-        <ScrollViewer x:Name="PageProfiles" IsVisible="False">
-          <StackPanel Spacing="16">
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock x:Name="ProfileTitle" Classes="h2" />
-                <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Cada perfil guarda todos los ajustes: sticks, giroscopio, botones, macros, luz y gatillos. Un perfil nuevo empieza como copia del actual." />
-                <WrapPanel>
-                  <TextBox x:Name="ProfileNameBox" Watermark="Nombre del perfil" Width="240" MaxLength="40" Margin="0,0,8,8" />
-                  <Button x:Name="ProfileCreateButton" Content="Crear perfil" Margin="0,0,8,8" />
-                  <Button x:Name="ProfileRenameButton" Content="Renombrar el actual" Margin="0,0,8,8" />
-                </WrapPanel>
-                <WrapPanel>
-                  <Button x:Name="ProfileExportButton" Content="Exportar a un archivo" Margin="0,0,8,8" />
-                  <Button x:Name="ProfileImportButton" Content="Importar de un archivo" Margin="0,0,8,8" />
-                  <Button x:Name="ProfileDeleteButton" Content="Eliminar el actual" Margin="0,0,8,8" />
-                </WrapPanel>
-              </StackPanel>
-            </Border>
-
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="Cambio automático por juego" Classes="h2" />
-                <CheckBox x:Name="AutoSwitchCheck" Content="Cambiar de perfil al abrir un juego y volver al salir" />
-                <TextBlock x:Name="GamesTitle" Classes="muted" TextWrapping="Wrap" />
-                <WrapPanel x:Name="GamesPanel" />
-                <WrapPanel>
-                  <ComboBox x:Name="GameCombo" Width="340" PlaceholderText="Elige un programa abierto" Margin="0,0,8,8" />
-                  <Button x:Name="GameAddButton" Content="Agregar a este perfil" Margin="0,0,8,8" />
-                </WrapPanel>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-
-        <!-- ===== SHOOTER ===== -->
-        <ScrollViewer x:Name="PageShooter" IsVisible="False">
-          <StackPanel Spacing="16">
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="Crear un perfil shooter" Classes="h2" />
-                <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Crea un perfil nuevo con curva escalonada, capa de apuntado, gatillos cortos y menos retraso. Tu perfil actual no cambia. Calibra antes los sticks para que el nuevo herede las medidas." />
+      <!-- ===== MANDO ===== -->
+      <Grid x:Name="PagePad" RowDefinitions="5*,Auto,5*">
+        <local:ControllerView x:Name="Pad" Margin="0,0,0,10" />
+        <TextBlock x:Name="StatusDetail" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="190"
+                   HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="190" TextAlignment="Right"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                   Text="Pulsa una parte del mando para ajustarla." />
+        <ListBox x:Name="PartNav" Grid.Row="1" Classes="tabs" SelectedIndex="1" Background="Transparent"
+                 HorizontalAlignment="Center" Margin="0,0,0,12">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBoxItem>Stick izquierdo</ListBoxItem>
+          <ListBoxItem>Stick derecho</ListBoxItem>
+          <ListBoxItem>Puntería</ListBoxItem>
+          <ListBoxItem>L2</ListBoxItem>
+          <ListBoxItem>R2</ListBoxItem>
+          <ListBoxItem>Botones</ListBoxItem>
+          <ListBoxItem>Giroscopio</ListBoxItem>
+          <ListBoxItem>Luz y vibración</ListBoxItem>
+        </ListBox>
+        <Grid Grid.Row="2">
+          <ScrollViewer x:Name="PageSticks">
+            <StackPanel Spacing="16">
+              <Border Classes="card"><Panel>
+                <local:ResponseEditor x:Name="LeftEditor" />
+                <local:ResponseEditor x:Name="RightEditor" />
+              </Panel></Border>
+              <Border Classes="card">
+              <StackPanel Spacing="8">
+                <CheckBox x:Name="SmoothingCheck" Content="Suavizar el temblor de los dos sticks" IsChecked="True" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Botones" Width="210" VerticalAlignment="Center" />
-                  <ComboBox x:Name="PresetLayoutCombo" Width="330" SelectedIndex="1">
-                    <ComboBoxItem>Sin cambios</ComboBoxItem>
-                    <ComboBoxItem>Táctico: ○ ↔ R3</ComboBoxItem>
-                    <ComboBoxItem>Táctico + salto en L1 (✕ ↔ L1)</ComboBoxItem>
-                  </ComboBox>
+                  <TextBlock Text="Suavizado en reposo" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="MinCutoffSlider" Minimum="0.2" Maximum="5" Value="1" Width="220" />
+                  <TextBlock x:Name="MinCutoffText" VerticalAlignment="Center" />
                 </StackPanel>
-                <CheckBox x:Name="PresetGyroCheck" Content="Giroscopio de baja ganancia al apuntar" />
-                <Button x:Name="PresetCreateButton" Content="Crear perfil shooter" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Reacción al mover rápido" Width="190" VerticalAlignment="Center" />
+                  <Slider x:Name="BetaSlider" Minimum="0" Maximum="30" Value="10" Width="220" />
+                  <TextBlock x:Name="BetaText" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Un valor más bajo en «Suavizado en reposo» filtra más el temblor. Subir «Reacción al mover rápido» reduce el retraso en movimientos rápidos." />
               </StackPanel>
             </Border>
 
-            <Border Classes="card">
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <ScrollViewer x:Name="PageAim" IsVisible="False">
+            <WrapPanel>
+              <Border Classes="card" Width="500" Margin="0,0,16,16" VerticalAlignment="Top">
+                <StackPanel Spacing="8">
+                  <CheckBox x:Name="AssistCheck" Content="Ayudas de puntería" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap"
+                             Text="Limpian el movimiento de tu pulgar en el stick derecho. Se suman a la ayuda del juego, que no se puede aumentar desde fuera." />
+                  <StackPanel Spacing="2" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Frenado al soltar" Width="165" VerticalAlignment="Center" />
+                      <Slider x:Name="BrakeSlider" Minimum="0" Maximum="1" Width="200" />
+                      <TextBlock x:Name="BrakeText" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="La mira se detiene en cuanto sueltas el stick, sin arrastre ni rebote." />
+                  </StackPanel>
+                  <StackPanel Spacing="2" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Trazo recto" Width="165" VerticalAlignment="Center" />
+                      <Slider x:Name="StraightSlider" Minimum="0" Maximum="1" Width="200" />
+                      <TextBlock x:Name="StraightText" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Quita el temblor vertical al seguir a alguien de lado, y al revés." />
+                  </StackPanel>
+                  <StackPanel Spacing="2" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Corrección fina" Width="165" VerticalAlignment="Center" />
+                      <Slider x:Name="SettleSlider" Minimum="0" Maximum="1" Width="200" />
+                      <TextBlock x:Name="SettleText" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Si te pasas del blanco, la vuelta sale más lenta durante un momento." />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+<Border Classes="card" Width="500" Margin="0,0,16,16" VerticalAlignment="Top">
               <StackPanel Spacing="10">
                 <CheckBox x:Name="AdsCheck" Content="Bajar la sensibilidad al apuntar" />
                 <TextBlock Classes="muted" TextWrapping="Wrap"
                            Text="Si el juego ya tiene un multiplicador de sensibilidad al apuntar, déjalo en 1.00 y ajusta solo este, o al revés. Con los dos a la vez se multiplican." />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Botón de apuntar" Width="210" VerticalAlignment="Center" />
-                  <ComboBox x:Name="AdsButtonCombo" Width="220" />
+                  <TextBlock Text="Botón de apuntar" Width="165" VerticalAlignment="Center" />
+                  <ComboBox x:Name="AdsButtonCombo" Width="200" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Sensibilidad del stick" Width="210" VerticalAlignment="Center" />
-                  <Slider x:Name="AdsSensSlider" Minimum="0.1" Maximum="1" Width="220" />
+                  <TextBlock Text="Sensibilidad del stick" Width="165" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsSensSlider" Minimum="0.1" Maximum="1" Width="200" />
                   <TextBlock x:Name="AdsSensText" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Fuerza del giroscopio" Width="210" VerticalAlignment="Center" />
-                  <Slider x:Name="AdsGyroSlider" Minimum="0" Maximum="1" Width="220" />
+                  <TextBlock Text="Fuerza del giroscopio" Width="165" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsGyroSlider" Minimum="0" Maximum="1" Width="200" />
                   <TextBlock x:Name="AdsGyroText" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Transición" Width="210" VerticalAlignment="Center" />
-                  <Slider x:Name="AdsTimeSlider" Minimum="0" Maximum="300" Width="220" />
+                  <TextBlock Text="Transición" Width="165" VerticalAlignment="Center" />
+                  <Slider x:Name="AdsTimeSlider" Minimum="0" Maximum="300" Width="200" />
                   <TextBlock x:Name="AdsTimeText" VerticalAlignment="Center" />
                 </StackPanel>
               </StackPanel>
             </Border>
+
+            </WrapPanel>
+          </ScrollViewer>
+
+          <ScrollViewer x:Name="PageTriggers" IsVisible="False">
+            <StackPanel Spacing="16">
+              <Border Classes="card"><Panel>
+                <local:ResponseEditor x:Name="L2Editor" />
+                <local:ResponseEditor x:Name="R2Editor" />
+              </Panel></Border>
+              <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Gatillo adaptativo (solo DualSense)" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Funciona en cualquier juego, aunque no lo soporte." />
+                <StackPanel x:Name="EffectPanel" Spacing="16" />
+              </StackPanel>
+            </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <ScrollViewer x:Name="PageButtons" IsVisible="False">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Elige qué botón recibe el juego cuando aprietas cada botón de tu mando. En el dibujo, una etiqueta amarilla muestra lo que recibe el juego." />
+            <WrapPanel>
+              <Button x:Name="AllButtonsButton" Margin="0,0,8,8" Content="Ver todos los botones" IsVisible="False" />
+              <Button x:Name="SwapButton" Margin="0,0,8,8" Content="Intercambiar ✕ y ○" />
+              <Button x:Name="TacticalButton" Margin="0,0,8,8" Content="Táctico: ○ ↔ R3"
+                      ToolTip.Tip="Agacharse o deslizarse con R3 sin soltar la mira" />
+              <Button x:Name="TacticalJumpButton" Margin="0,0,8,8" Content="Táctico + salto en L1"
+                      ToolTip.Tip="Además, ✕ ↔ L1: saltar con el índice" />
+              <Button x:Name="ClearRemapButton" Margin="0,0,8,8" Content="Quitar todos los cambios" />
+            </WrapPanel>
+            <WrapPanel x:Name="ButtonsPanel" />
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ===== CALIBRAR Y MEDIR ===== -->
-        <ScrollViewer x:Name="PageMeasure" IsVisible="False">
-          <StackPanel Spacing="16">
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="Calibrar un stick" Classes="h2" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <ComboBox x:Name="CalibrationStickCombo" Width="180" SelectedIndex="0">
-                    <ComboBoxItem>Stick derecho</ComboBoxItem>
-                    <ComboBoxItem>Stick izquierdo</ComboBoxItem>
-                  </ComboBox>
-                  <Button x:Name="CalibrateButton" />
-                  <Button x:Name="CalibrationApplyButton" Content="Aplicar al perfil actual" IsVisible="False" />
-                </StackPanel>
-                <ProgressBar x:Name="CalibrationBar" Minimum="0" Maximum="1" Height="8" />
-                <TextBlock x:Name="CalibrationText" Classes="muted" TextWrapping="Wrap"
-                           Text="Mide dónde reposa tu stick y hasta dónde llega, y calcula la zona muerta más pequeña que no deja deriva." />
-              </StackPanel>
-            </Border>
-
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="Campo de tiro" Classes="h2" />
-                <WrapPanel>
-                  <TextBlock Text="Zona muerta del juego" VerticalAlignment="Center" Margin="0,0,8,0" />
-                  <ComboBox x:Name="GameDeadzoneCombo" Width="100" Margin="0,0,16,0"
-                            ToolTip.Tip="Simula la zona muerta del juego. Usa siempre la misma para comparar." />
-                  <Button x:Name="AimStartButton" Margin="0,0,16,0" />
-                  <TextBlock x:Name="AimProgressText" VerticalAlignment="Center" TextWrapping="Wrap" />
-                </WrapPanel>
-                <local:AimField x:Name="AimFieldView" Height="400" />
-                <TextBlock Text="Comparación (mediana de las últimas 3 sesiones)" FontWeight="SemiBold" />
-                <TextBlock x:Name="AimEmptyText" Classes="muted" Text="Todavía no hay sesiones." />
-                <StackPanel x:Name="AimTable" Spacing="6" />
-                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
-                           Text="En todas las columnas, menos es mejor. Dispersión: distancia al centro del blanco (100 % = el borde). Haz al menos 3 sesiones por perfil y cambia un solo ajuste cada vez." />
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-
-        <!-- ===== GIROSCOPIO ===== -->
-        <ScrollViewer x:Name="PageGyro" IsVisible="False">
+          <ScrollViewer x:Name="PageGyro" IsVisible="False">
           <StackPanel Spacing="16">
             <Border Classes="card">
               <StackPanel Spacing="10">
@@ -304,8 +253,7 @@
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ===== VIBRACIÓN, LUZ Y GATILLOS ===== -->
-        <ScrollViewer x:Name="PageFeedback" IsVisible="False">
+          <ScrollViewer x:Name="PageFeedback" IsVisible="False">
           <StackPanel Spacing="16">
             <Border Classes="card">
               <StackPanel Spacing="10">
@@ -332,74 +280,107 @@
               </StackPanel>
             </Border>
 
+
+          </StackPanel>
+        </ScrollViewer>
+        </Grid>
+      </Grid>
+
+      <ScrollViewer x:Name="PageMeasure" IsVisible="False">
+          <StackPanel Spacing="16">
             <Border Classes="card">
               <StackPanel Spacing="10">
-                <TextBlock Text="Gatillos adaptativos (solo DualSense)" Classes="h2" />
-                <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Funcionan en cualquier juego, aunque no los soporte." />
-                <StackPanel x:Name="EffectPanel" Spacing="16" />
+                <TextBlock Text="Calibrar un stick" Classes="h2" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ComboBox x:Name="CalibrationStickCombo" Width="180" SelectedIndex="0">
+                    <ComboBoxItem>Stick derecho</ComboBoxItem>
+                    <ComboBoxItem>Stick izquierdo</ComboBoxItem>
+                  </ComboBox>
+                  <Button x:Name="CalibrateButton" />
+                  <Button x:Name="CalibrationApplyButton" Content="Aplicar al perfil actual" IsVisible="False" />
+                </StackPanel>
+                <ProgressBar x:Name="CalibrationBar" Minimum="0" Maximum="1" Height="8" />
+                <TextBlock x:Name="CalibrationText" Classes="muted" TextWrapping="Wrap"
+                           Text="Mide dónde reposa tu stick y hasta dónde llega, y calcula la zona muerta más pequeña que no deja deriva." />
               </StackPanel>
             </Border>
-          </StackPanel>
-        </ScrollViewer>
 
-        <!-- ===== RESPUESTA ===== -->
-        <ScrollViewer x:Name="PageResponse" IsVisible="False">
-          <StackPanel Spacing="12">
-            <TextBlock Text="Sticks" Classes="h2" />
-            <WrapPanel>
-              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="LeftEditor" /></Border>
-              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="RightEditor" /></Border>
-            </WrapPanel>
-
-            <TextBlock Text="Gatillos" Classes="h2" />
-            <WrapPanel>
-              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="L2Editor" /></Border>
-              <Border Classes="card" Margin="0,0,16,16"><local:ResponseEditor x:Name="R2Editor" /></Border>
-            </WrapPanel>
-
-            <TextBlock Text="Suavizado" Classes="h2" />
             <Border Classes="card">
-              <StackPanel Spacing="8">
-                <CheckBox x:Name="SmoothingCheck" Content="Suavizado anti-jitter (filtro One Euro)" IsChecked="True" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Suavizado en reposo" Width="190" VerticalAlignment="Center" />
-                  <Slider x:Name="MinCutoffSlider" Minimum="0.2" Maximum="5" Value="1" Width="220" />
-                  <TextBlock x:Name="MinCutoffText" VerticalAlignment="Center" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Reacción al mover rápido" Width="190" VerticalAlignment="Center" />
-                  <Slider x:Name="BetaSlider" Minimum="0" Maximum="30" Value="10" Width="220" />
-                  <TextBlock x:Name="BetaText" VerticalAlignment="Center" />
-                </StackPanel>
+              <StackPanel Spacing="10">
+                <TextBlock Text="Campo de tiro" Classes="h2" />
+                <WrapPanel>
+                  <TextBlock Text="Zona muerta del juego" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <ComboBox x:Name="GameDeadzoneCombo" Width="100" Margin="0,0,16,0"
+                            ToolTip.Tip="Simula la zona muerta del juego. Usa siempre la misma para comparar." />
+                  <Button x:Name="AimStartButton" Margin="0,0,16,0" />
+                  <TextBlock x:Name="AimProgressText" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </WrapPanel>
+                <local:AimField x:Name="AimFieldView" Height="400" />
+                <TextBlock Text="Comparación (mediana de las últimas 3 sesiones)" FontWeight="SemiBold" />
+                <TextBlock x:Name="AimEmptyText" Classes="muted" Text="Todavía no hay sesiones." />
+                <StackPanel x:Name="AimTable" Spacing="6" />
                 <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
-                           Text="Un valor más bajo en «Suavizado en reposo» filtra más el temblor. Subir «Reacción al mover rápido» reduce el retraso en movimientos rápidos." />
+                           Text="En todas las columnas, menos es mejor. Dispersión: distancia al centro del blanco (100 % = el borde). Haz al menos 3 sesiones por perfil y cambia un solo ajuste cada vez." />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+      <ScrollViewer x:Name="PageProfiles" IsVisible="False">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock x:Name="ProfileTitle" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Cada perfil guarda todos los ajustes: sticks, giroscopio, botones, macros, luz y gatillos. Un perfil nuevo empieza como copia del actual." />
+                <WrapPanel>
+                  <TextBox x:Name="ProfileNameBox" Watermark="Nombre del perfil" Width="240" MaxLength="40" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileCreateButton" Content="Crear perfil" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileRenameButton" Content="Renombrar el actual" Margin="0,0,8,8" />
+                </WrapPanel>
+                <WrapPanel>
+                  <Button x:Name="ProfileExportButton" Content="Exportar a un archivo" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileImportButton" Content="Importar de un archivo" Margin="0,0,8,8" />
+                  <Button x:Name="ProfileDeleteButton" Content="Eliminar el actual" Margin="0,0,8,8" />
+                </WrapPanel>
               </StackPanel>
             </Border>
 
-            <Button x:Name="ResetButton" Content="Restablecer valores de fábrica" Margin="0,4,0,16" />
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Cambio automático por juego" Classes="h2" />
+                <CheckBox x:Name="AutoSwitchCheck" Content="Cambiar de perfil al abrir un juego y volver al salir" />
+                <TextBlock x:Name="GamesTitle" Classes="muted" TextWrapping="Wrap" />
+                <WrapPanel x:Name="GamesPanel" />
+                <WrapPanel>
+                  <ComboBox x:Name="GameCombo" Width="340" PlaceholderText="Elige un programa abierto" Margin="0,0,8,8" />
+                  <Button x:Name="GameAddButton" Content="Agregar a este perfil" Margin="0,0,8,8" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Crear un perfil shooter" Classes="h2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Crea un perfil nuevo con curva escalonada, capa de apuntado, ayudas de puntería, gatillos cortos y menos retraso. Tu perfil actual no cambia. Calibra antes los sticks para que el nuevo herede las medidas." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Botones" Width="210" VerticalAlignment="Center" />
+                  <ComboBox x:Name="PresetLayoutCombo" Width="330" SelectedIndex="1">
+                    <ComboBoxItem>Sin cambios</ComboBoxItem>
+                    <ComboBoxItem>Táctico: ○ ↔ R3</ComboBoxItem>
+                    <ComboBoxItem>Táctico + salto en L1 (✕ ↔ L1)</ComboBoxItem>
+                  </ComboBox>
+                </StackPanel>
+                <CheckBox x:Name="PresetGyroCheck" Content="Giroscopio de baja ganancia al apuntar" />
+                <Button x:Name="PresetCreateButton" Content="Crear perfil shooter" />
+              </StackPanel>
+            </Border>
+
+            <Button x:Name="ResetButton" Content="Restablecer este perfil a los valores de fábrica" Margin="0,0,0,16" />
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ===== BOTONES ===== -->
-        <ScrollViewer x:Name="PageButtons" IsVisible="False">
-          <StackPanel Spacing="12">
-            <TextBlock Classes="muted" TextWrapping="Wrap"
-                       Text="Elige qué botón recibe el juego cuando aprietas cada botón de tu mando. Los botones cambiados se marcan con borde azul." />
-            <WrapPanel>
-              <Button x:Name="SwapButton" Margin="0,0,8,8" Content="Intercambiar ✕ y ○" />
-              <Button x:Name="TacticalButton" Margin="0,0,8,8" Content="Táctico: ○ ↔ R3"
-                      ToolTip.Tip="Agacharse o deslizarse con R3 sin soltar la mira" />
-              <Button x:Name="TacticalJumpButton" Margin="0,0,8,8" Content="Táctico + salto en L1"
-                      ToolTip.Tip="Además, ✕ ↔ L1: saltar con el índice" />
-              <Button x:Name="ClearRemapButton" Margin="0,0,8,8" Content="Quitar todos los cambios" />
-            </WrapPanel>
-            <WrapPanel x:Name="ButtonsPanel" />
-          </StackPanel>
-        </ScrollViewer>
-
-        <!-- ===== MACROS Y TURBO ===== -->
-        <ScrollViewer x:Name="PageMacros" IsVisible="False">
+      <ScrollViewer x:Name="PageMacros" IsVisible="False">
           <StackPanel Spacing="12">
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="Los nombres de los botones son los que recibe el juego (después del remapeo). L2 y R2 se aprietan a fondo cuando los usa una macro o el turbo." />
@@ -425,9 +406,47 @@
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ===== TELEMETRÍA ===== -->
-        <ScrollViewer x:Name="PageTelemetry" IsVisible="False">
+      <ScrollViewer x:Name="PageLive" IsVisible="False">
           <StackPanel Spacing="4">
+            <WrapPanel>
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Stick izquierdo" Classes="h2" />
+                  <local:StickPad x:Name="LeftPad" Width="256" Height="256" />
+                  <TextBlock x:Name="LeftReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="12" Text="Gris: lo que entra. Azul: lo que recibe el juego" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Stick derecho" Classes="h2" />
+                  <local:StickPad x:Name="RightPad" Width="256" Height="256" />
+                  <TextBlock x:Name="RightReadout" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="12" Text="El círculo claro del centro es la zona muerta." />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Width="290" Margin="0,0,16,16">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Gatillos" Classes="h2" />
+                  <TextBlock Text="L2" Classes="muted" />
+                  <ProgressBar x:Name="L2Bar" Minimum="0" Maximum="1" Height="14" />
+                  <TextBlock x:Name="L2Text" Classes="muted" FontSize="12" />
+                  <TextBlock Text="R2" Classes="muted" Margin="0,8,0,0" />
+                  <ProgressBar x:Name="R2Bar" Minimum="0" Maximum="1" Height="14" />
+                  <TextBlock x:Name="R2Text" Classes="muted" FontSize="12" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Botones (lo que recibe el juego)" Classes="h2" />
+                <WrapPanel x:Name="ChipsPanel" />
+              </StackPanel>
+            </Border>
+          <Panel Height="12" />
             <WrapPanel>
               <Border Classes="card" Width="250" Margin="0,0,16,16">
                 <StackPanel Spacing="4">
@@ -471,8 +490,6 @@
             </Border>
           </StackPanel>
         </ScrollViewer>
-
-      </Grid>
     </Grid>
   </Grid>
 </Window>

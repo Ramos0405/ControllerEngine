@@ -6,11 +6,11 @@ namespace Engine.UI;
 
 public sealed class CurveGraph : Control
 {
-    private static readonly IBrush BackBrush = new SolidColorBrush(Color.Parse("#1A1B1E"));
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#2E3136")), 1);
-    private static readonly IPen RefPen = new Pen(Brushes.Gray, 1);
-    private static readonly IPen CurvePen = new Pen(Brushes.DodgerBlue, 2.5);
-    private static readonly IPen MarkerPen = new Pen(Brushes.Gold, 1);
+    private static readonly IBrush BackBrush = Palette.Well;
+    private static readonly IPen GridPen = new Pen(Palette.Line, 1);
+    private static readonly IPen RefPen = new Pen(Palette.Muted, 1);
+    private static readonly IPen CurvePen = new Pen(Palette.Accent, 2.5);
+    private static readonly IPen MarkerPen = new Pen(Palette.Warn, 1);
 
     private Func<double, double>? _response;
     private double? _marker;
@@ -67,7 +67,7 @@ public sealed class CurveGraph : Control
             double mx = m * w;
             double my = h - Math.Clamp(_response(m), 0, 1) * h;
             context.DrawLine(MarkerPen, new Point(mx, h), new Point(mx, my));
-            context.DrawEllipse(Brushes.Gold, null, new Point(mx, my), 5, 5);
+            context.DrawEllipse(Palette.Warn, null, new Point(mx, my), 5, 5);
         }
     }
 }
